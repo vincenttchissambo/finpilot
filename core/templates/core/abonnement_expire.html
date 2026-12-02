@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Abonnement FINPILOT — {{ organisation.name }}</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Arial, sans-serif;
+            color: #10243f;
+            background: #f3f6fb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+        main {
+            width: min(100%, 540px);
+            padding: 42px;
+            border: 1px solid #e1e8f2;
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 20px 55px rgba(16, 36, 63, .09);
+        }
+        .brand { margin: 0 0 28px; color: #193858; font-size: 15px; font-weight: 800; letter-spacing: .12em; }
+        .badge { display: inline-flex; padding: 8px 12px; border-radius: 999px; background: #fff3e8; color: #9a4d12; font-size: 13px; font-weight: 700; }
+        h1 { margin: 18px 0 12px; font-size: clamp(26px, 5vw, 34px); line-height: 1.15; }
+        p { color: #687991; line-height: 1.65; }
+        .organization { color: #10243f; font-weight: 700; }
+        .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 28px; }
+        .logout { font: inherit; font-weight: 700; }
+        .logout { padding: 10px 0; border: 0; background: none; color: #526780; cursor: pointer; }
+        .export { display: inline-flex; align-items: center; padding: 12px 16px; border-radius: 9px; background: #193858; color: #fff; font-weight: 700; text-decoration: none; }
+        @media (max-width: 520px) { main { padding: 30px 24px; } }
+    </style>
+</head>
+<body>
+    <main>
+        <p class="brand">FINPILOT</p>
+        <span class="badge">Abonnement {{ abonnement.get_status_display }}</span>
+        <h1>Votre période d’essai est terminée</h1>
+        <p>
+            L’essai gratuit de 14 jours pour <span class="organization">{{ organisation.name }}</span>
+            est arrivé à son terme. Contactez notre équipe pour réactiver votre espace.
+        </p>
+        <p>Vos données restent associées à votre organisation. Pour le moment, l’accès doit être réactivé par l’administrateur FINPILOT. Le paiement en ligne sera ajouté dans une prochaine étape.</p>
+        <div class="actions">
+            {% if peut_exporter %}
+                <a class="export" href="{% url 'exporter_donnees_organisation' %}">Télécharger les données de l’entreprise</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="logout" type="submit">Se déconnecter</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

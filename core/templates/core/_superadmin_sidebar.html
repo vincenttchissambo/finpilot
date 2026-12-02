@@ -1,0 +1,21 @@
+{% load static %}
+<aside class="superadmin-sidebar">
+    <a class="superadmin-brand" href="{% url 'superadmin_dashboard' %}">
+        <span class="brand-mark">F</span>
+        <span>FINPILOT<small>PLATFORM CONTROL</small></span>
+    </a>
+    <p class="sidebar-caption">ADMINISTRATION</p>
+    <nav class="superadmin-nav">
+        <a class="{% if active_nav == 'dashboard' %}is-active{% endif %}" href="{% url 'superadmin_dashboard' %}"><span>▦</span>Vue générale</a>
+        <a class="{% if active_nav == 'users' %}is-active{% endif %}" href="{% url 'superadmin_utilisateurs' %}"><span>♙</span>Utilisateurs</a>
+        <a class="{% if active_nav == 'organisations' %}is-active{% endif %}" href="{% url 'superadmin_organisations' %}"><span>▤</span>Organisations</a>
+        <a class="{% if active_nav == 'subscriptions' %}is-active{% endif %}" href="{% url 'superadmin_abonnements' %}"><span>◷</span>Abonnements</a>
+        <a class="{% if active_nav == 'support' %}is-active{% endif %}" href="{% url 'superadmin_support' %}"><span>✉</span>Assistance{% if support_incoming_count %}<b class="superadmin-support-badge" aria-label="{{ support_incoming_count }} nouveau message{% if support_incoming_count > 1 %}s{% endif %}">{{ support_incoming_count }}</b>{% endif %}</a>
+        <a href="{% url 'superadmin_dashboard' %}#encaissements"><span>₣</span>Encaissements</a>
+    </nav>
+    <div class="sidebar-footer">
+        <span class="online-dot"></span>Plateforme en ligne
+        <a href="{% url 'accueil' %}">Retour à FINPILOT ↗</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Se déconnecter</button></form>
+    </div>
+</aside>

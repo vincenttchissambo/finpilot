@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FINPILOT — Opérations récurrentes</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/transactions_recurrentes.css' %}">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='recurrences' %}
+
+    <main class="content recurring-content">
+        <header class="recurring-header">
+            <div>
+                <p class="eyebrow">AUTOMATISATION</p>
+                <h2>Opérations récurrentes</h2>
+                <p class="muted">Prépare tes recettes et dépenses mensuelles. Les échéances dues sont ajoutées à tes transactions lorsque tu les génères.</p>
+            </div>
+            <a class="recurring-secondary" href="{% url 'transactions' %}">Retour aux transactions</a>
+        </header>
+
+        {% if nombre_genere != None %}
+            <div class="recurring-notice" role="status">
+                {% if nombre_genere == "0" %}
+                    Aucune échéance n’était à générer.
+                {% else %}
+                    {{ nombre_genere }} transaction(s) récurrente(s) ajoutée(s).
+                {% endif %}
+            </div>
+        {% endif %}
+        {% if regle_modifiee %}
+            <div class="recurring-notice" role="status">La règle a été modifiée. Les transactions déjà générées restent inchangées.</div>
+        {% endif %}
+
+        {% if peut_modifier %}
+            <section class="panel recurring-create-panel" id="form-regle">
+                <div class="recurring-section-title">
+                    <div>
+                        <p class="eyebrow">{% if regle_a_modifier %}MODIFICATION{% else %}NOUVELLE RÈGLE{% endif %}</p>
+                        <h3>{% if regle_a_modifier %}Modifier une règle mensuelle{% else %}Programmer une opération mensuelle{% endif %}</h3>
+                    </div>
+                </div>
+                <p class="muted">{% if regle_a_modifier %}Les changements s’appliqueront aux prochaines échéances. Les transactions déjà créées resteront inchangées.{% else %}Choisis la première date. Ensuite, FINPILOT proposera une échéance chaque mois le même jour. Tu peux générer les opérations dues depuis cette page.{% endif %}</p>
+                <form method="post" class="recurring-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="{% if regle_a_modifier %}modifier{% else %}creer{% endif %}">
+                    {% if regle_a_modifier %}<input type="hidden" name="regle_id" value="{{ regle_a_modifier.pk }}">{% endif %}
+                    {{ form.as_p }}
+                    <div class="recurring-form-actions">
+                        <button type="submit">{% if regle_a_modifier %}Enregistrer les modifications{% else %}Enregistrer la récurrence{% endif %}</button>
+                        {% if regle_a_modifier %}<a class="recurring-secondary" href="{% url 'transactions_recurrentes' %}">Annuler</a>{% endif %}
+                    </div>
+                </form>
+            </section>
+
+            {% if regles_actives %}
+                <section class="panel recurring-generate-panel">
+                    <div>
+                        <h3>Échéances arrivées</h3>
+                        <p class="muted">Cette action ajoute les échéances jusqu’à aujourd’hui. Elle peut être relancée sans créer de doublons.</p>
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="generer">
+                        <button type="submit">Générer les échéances dues</button>
+                    </form>
+                </section>
+            {% endif %}
+        {% else %}
+            <section class="panel"><p class="muted">Ton rôle permet de consulter les récurrences, sans les modifier.</p></section>
+        {% endif %}
+
+        <section class="panel recurring-list-panel">
+            <div class="recurring-section-title">
+                <div>
+                    <p class="eyebrow">SUIVI</p>
+                    <h3>Mes règles mensuelles</h3>
+                </div>
+                <span class="recurring-count">{{ regles|length }}</span>
+            </div>
+
+            {% if regles %}
+                <div class="recurring-list">
+                    {% for regle in regles %}
+                        <article class="recurring-row">
+                            <div class="recurring-summary">
+                                <span class="recurring-kind {% if regle.type == 'RECETTE' %}is-revenue{% else %}is-expense{% endif %}">{{ regle.get_type_display }}</span>
+                                <div>
+                                    <h4>{{ regle.description }}</h4>
+                                    <p>{{ regle.categorie }} · {{ regle.montant|floatformat:0 }} FCFA / mois</p>
+                                    <p>
+                                        {% if regle.active %}Prochaine échéance : {{ regle.prochaine_date|date:"d/m/Y" }}{% else %}En pause{% endif %}
+                                        {% if regle.date_fin %} · Jusqu’au {{ regle.date_fin|date:"d/m/Y" }}{% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            {% if peut_modifier %}
+                                <div class="recurring-actions">
+                                    <a class="recurring-secondary" href="{% url 'transactions_recurrentes' %}?modifier={{ regle.pk }}#form-regle">Modifier</a>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="basculer">
+                                        <input type="hidden" name="regle_id" value="{{ regle.pk }}">
+                                        <button class="recurring-secondary" type="submit">{% if regle.active %}Mettre en pause{% else %}Reprendre{% endif %}</button>
+                                    </form>
+                                    <form method="post" onsubmit="return confirm('Supprimer cette règle ? Les transactions déjà créées seront conservées.');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="supprimer">
+                                        <input type="hidden" name="regle_id" value="{{ regle.pk }}">
+                                        <button class="recurring-delete" type="submit">Supprimer</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">Aucune règle récurrente pour le moment. Crée ta première recette ou dépense mensuelle ci-dessus.</div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

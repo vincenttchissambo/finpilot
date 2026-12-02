@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Créer un compte — FINPILOT</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #f3f6fb;
+            color: #10243f;
+            font-family: Arial, sans-serif;
+        }
+
+        .signup-card {
+            width: min(460px, calc(100% - 40px));
+            padding: 36px;
+            box-sizing: border-box;
+            background: white;
+            border: 1px solid #e1e8f2;
+            border-radius: 20px;
+            box-shadow: 0 18px 50px rgba(16, 36, 63, 0.08);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+        }
+
+        .intro {
+            margin: 0 0 28px;
+            color: #718096;
+        }
+
+        .trial-note {
+            margin: -10px 0 22px;
+            padding: 13px 15px;
+            border: 1px solid #d5eee4;
+            border-radius: 12px;
+            background: #f1faf5;
+        }
+
+        .trial-note strong {
+            display: block;
+            color: #16815d;
+            font-size: 14px;
+        }
+
+        .trial-note span {
+            display: block;
+            margin-top: 3px;
+            color: #536b82;
+            font-size: 13px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            box-sizing: border-box;
+            border: 1px solid #cfdaea;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: 3px solid rgba(36, 83, 130, 0.15);
+            border-color: #245382;
+        }
+
+        .error {
+            margin: 7px 0 0;
+            color: #b42318;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 8px;
+            padding: 14px;
+            border: 0;
+            border-radius: 10px;
+            background: #193858;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .login-link {
+            margin: 22px 0 0;
+            text-align: center;
+            color: #718096;
+        }
+
+        a {
+            color: #245382;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <main class="signup-card">
+        <h1>Créer votre espace FINPILOT</h1>
+        <p class="intro">Inscrivez votre entreprise pour commencer.</p>
+        <aside class="trial-note" aria-label="Conditions de l’essai et de l’abonnement">
+            <strong>14 jours d’essai gratuit</strong>
+            <span>Puis l’abonnement FINPILOT à 24 490 FCFA par mois.</span>
+        </aside>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            {% for error in form.non_field_errors %}
+                <p class="error">{{ error }}</p>
+            {% endfor %}
+
+            <button type="submit">Créer mon compte</button>
+        </form>
+
+        <p class="login-link">
+            Déjà inscrit ?
+            <a href="{% url 'login' %}">Se connecter</a>
+        </p>
+    </main>
+</body>
+</html>

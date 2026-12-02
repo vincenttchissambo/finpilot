@@ -1,0 +1,12 @@
+Bonjour {{ invoice.customer.name }},
+
+Petit rappel concernant la facture {{ invoice.number }} — {{ invoice.description }} — émise au nom de {{ organization.name }}.
+
+Montant restant à régler : {{ amount_due|floatformat:0 }} FCFA
+Date d’échéance : {{ invoice.due_at|date:"d/m/Y" }}
+{% if days_late %}Cette facture est échue depuis {{ days_late }} jour{{ days_late|pluralize }}.{% endif %}
+
+Peux-tu nous confirmer la date prévue de règlement ? Si le paiement a déjà été effectué, merci de ne pas tenir compte de ce rappel.
+
+Cordialement,
+{{ organization.name }}

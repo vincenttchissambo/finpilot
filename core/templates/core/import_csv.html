@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FINPILOT — Import CSV</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/import_csv.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='import' %}
+
+    <main class="content">
+        <header class="import-page-header">
+            <div>
+                <p class="eyebrow">GESTION FINANCIÈRE</p>
+                <h2>Importer des transactions</h2>
+                <p class="muted">
+                    Charge un fichier CSV, vérifie son aperçu, puis confirme
+                    l’import.
+                </p>
+            </div>
+        </header>
+
+        {% if import_done %}
+    <section class="import-success">
+        {{ import_count }} transaction(s) importée(s).
+        {{ duplicate_count }} doublon(s) ignoré(s).
+    </section>
+{% endif %}
+
+{% if duplicate_count and not import_done %}
+    <section class="import-duplicates">
+        {{ duplicate_count }} ligne(s) déjà présente(s) ou répétée(s)
+        dans le fichier seront ignorées.
+    </section>
+{% endif %}
+
+        <section class="panel import-card">
+            <p class="eyebrow">ÉTAPE 1</p>
+            <h3>Choisir un fichier CSV</h3>
+            <p class="muted">
+                Le fichier doit contenir les colonnes :
+                date, type, description, categorie, montant. La colonne
+                mode_paiement est facultative (Espèces, Virement, Wave,
+                Orange Money, Carte bancaire, Chèque ou Autre).
+            </p>
+
+            {% if peut_modifier %}
+            <a class="import-template-link" href="{% url 'import_csv' %}?telecharger_modele=1">Télécharger le modèle CSV</a>
+            <p class="muted import-template-help">Le fichier contient les en-têtes attendus. Renseigne une transaction par ligne; les dates acceptées sont AAAA-MM-JJ ou JJ/MM/AAAA.</p>
+            <form
+                method="post"
+                enctype="multipart/form-data"
+                class="import-form"
+            >
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit">Vérifier le fichier</button>
+            </form>
+            {% else %}
+                <p class="muted">Ton rôle permet de consulter les données sans importer de transactions.</p>
+            {% endif %}
+
+            {% if erreurs %}
+                <div class="import-errors">
+                    <strong>Le fichier n’a pas été importé.</strong>
+                    <ul>
+                        {% for erreur in erreurs %}
+                            <li>{{ erreur }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </section>
+
+        {% if apercu %}
+            <section class="panel import-card">
+                <p class="eyebrow">ÉTAPE 2</p>
+                <h3>Aperçu des {{ apercu|length }} transactions</h3>
+                <p class="muted">
+                    Vérifie les lignes avant de les enregistrer.
+                </p>
+
+                <div class="import-table-wrap">
+                    <table class="import-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Mode de paiement</th>
+                                <th>Description</th>
+                                <th>Catégorie</th>
+                                <th>Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in apercu %}
+                                <tr>
+                                    <td>{{ ligne.date }}</td>
+                                    <td>{{ ligne.type_libelle }}</td>
+                                    <td>{{ ligne.mode_paiement_libelle }}</td>
+                                    <td>{{ ligne.description }}</td>
+                                    <td>{{ ligne.categorie }}</td>
+                                    <td>{{ ligne.montant }} FCFA</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if peut_modifier %}
+                <form method="post" class="import-confirm-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="confirmer">
+                    <button type="submit">Confirmer l’import</button>
+                </form>
+                {% endif %}
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

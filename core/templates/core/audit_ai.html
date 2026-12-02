@@ -1,0 +1,158 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FINPILOT — SmartAudit AI</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/audit_actions.css' %}?v=1">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='audit' %}
+
+    <main class="content">
+        <header class="audit-page-header">
+            <div>
+                <p class="eyebrow">CONTRÔLE FINANCIER</p>
+                <h2>SmartAudit AI</h2>
+                <p class="muted">
+                    Examine les opérations signalées et indique leur statut.
+                </p>
+            </div>
+        </header>
+
+        <section class="panel audit-intro">
+            <div>
+                <p class="eyebrow">CONTRÔLE AUTOMATIQUE</p>
+                <h3>Contrôles financiers</h3>
+                <p class="muted">
+    SmartAudit applique des règles de contrôle et signale les opérations à examiner.
+</p>
+            </div>
+            <div class="audit-count">
+                <strong>{{ nombre_alertes }}</strong>
+                <span>alerte(s) active(s)</span>
+            </div>
+        </section>
+
+        {% if alertes %}
+            <section class="audit-alert-list">
+                {% for alerte in alertes %}
+                    <article class="panel alert-card">
+                        <div class="alert-card-heading">
+                            <div>
+                                <p class="eyebrow">À EXAMINER</p>
+                                <h3>{{ alerte.title }}</h3>
+                                <p class="muted">
+                                    {{ alerte.description }}
+                                </p>
+                            </div>
+                            <span class="risk-badge">
+                                Risque {{ alerte.get_risk_display }}
+                            </span>
+                        </div>
+
+                        <div class="alert-metrics">
+                            <div>
+                                <span>Date</span>
+                                <strong>
+                                    {{ alerte.operation_date|date:"d/m/Y" }}
+                                </strong>
+                            </div>
+                            <div>
+                                <span>Type</span>
+                                <strong>
+    {% if alerte.transaction_type == "RECETTE" %}
+        Recette
+    {% else %}
+        Dépense
+    {% endif %}
+</strong>
+                            </div>
+                            <div>
+                                <span>Montant</span>
+                                <strong>{{ alerte.amount|floatformat:0 }} FCFA</strong>
+                            </div>
+                            <div>
+                                <span>Occurrences</span>
+                                <strong>{{ alerte.occurrences }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="alert-explanation">
+                            <p><strong>Pourquoi cette alerte ?</strong></p>
+                            <p>{{ alerte.explanation }}</p>
+                            <p><strong>Vérification suggérée :</strong></p>
+                            <p>{{ alerte.recommendation }}</p>
+                            {% if alerte.action_url %}<p><a class="alert-action-link" href="{{ alerte.action_url }}">{{ alerte.action_label }}</a></p>{% endif %}
+                        </div>
+
+                        {% if peut_modifier %}
+                        <form method="post" class="alert-status-form">
+                            {% csrf_token %}
+                            <input
+                                type="hidden"
+                                name="alert_id"
+                                value="{{ alerte.id }}"
+                            >
+
+                           <label for="status-{{ alerte.id }}">
+    Statut actuel :
+    <span class="status-badge status-{{ alerte.status|lower }}">
+        {{ alerte.get_status_display }}
+    </span>
+</label>
+
+<div class="alert-status-controls">
+    <select
+        id="status-{{ alerte.id }}"
+        name="status"
+        class="status-select status-{{ alerte.status|lower }}"
+    >
+        <option value="A_VERIFIER"
+            {% if alerte.status == "A_VERIFIER" %}selected{% endif %}>
+            À vérifier
+        </option>
+        <option value="EN_COURS"
+            {% if alerte.status == "EN_COURS" %}selected{% endif %}>
+            En cours
+        </option>
+        <option value="TRAITEE"
+            {% if alerte.status == "TRAITEE" %}selected{% endif %}>
+            Traitée
+        </option>
+        <option value="ECARTEE"
+            {% if alerte.status == "ECARTEE" %}selected{% endif %}>
+            Écartée
+        </option>
+    </select>
+
+    <button type="submit" class="status-save-button">
+        Enregistrer le statut
+    </button>
+</div>
+</form>
+                        {% else %}
+                            <p class="settings-help">Consultation uniquement — un administrateur ou la trésorière peut modifier le statut.</p>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </section>
+       {% else %}
+    <section class="panel audit-empty">
+        <span class="empty-check">✓</span>
+        <h3>Aucune alerte active</h3>
+        <p class="muted">
+            Aucun doublon, dépense inhabituelle, dépassement budgétaire ou échéance de facture à traiter n’a été détecté.
+        </p>
+    </section>
+{% endif %}
+
+        <p class="audit-note">
+            Une alerte signale un point à traiter ; elle ne prouve pas une fraude et ne modifie pas les transactions.
+        </p>
+    </main>
+</body>
+</html>

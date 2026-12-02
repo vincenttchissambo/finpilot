@@ -1,0 +1,62 @@
+.forecast-content { max-width: 1500px; }
+.forecast-header { align-items: flex-end; gap: 20px; }
+.forecast-header h2 { margin: 8px 0; font-size: 34px; }
+.forecast-header .muted { max-width: 760px; margin: 0; line-height: 1.6; }
+.forecast-card { padding: 28px; }
+.forecast-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.forecast-intro .eyebrow { margin: 0 0 8px; }
+.forecast-intro h3 { margin: 0; color: #10243f; font-size: 22px; }
+.forecast-method { margin: 18px 0 0; padding: 13px 15px; border-left: 3px solid #6e92b8; border-radius: 4px 9px 9px 4px; background: #f5f8fc; color: #526780; font-size: 14px; line-height: 1.55; }
+.forecast-method-invoices { border-left-color: #2a9c73; }
+.forecast-invoice-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.forecast-invoice-totals article { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 17px; border: 1px solid #e1e9f2; border-radius: 11px; background: #fbfcfe; color: #657991; font-size: 13px; }
+.forecast-invoice-totals strong { color: #17304d; font-size: 17px; white-space: nowrap; }
+.forecast-legend { display: flex; flex-wrap: wrap; gap: 18px; color: #748198; }
+.forecast-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.forecast-balance { display: grid; grid-template-columns: minmax(130px, auto) auto 1fr; align-items: center; gap: 12px 18px; margin-top: 22px; padding: 17px 20px; border-radius: 12px; background: #f2f6fb; color: #526780; }
+.forecast-balance strong { color: #10243f; font-size: 23px; }
+.forecast-balance small { color: #748198; line-height: 1.45; }
+.forecast-balance-empty { grid-template-columns: 1fr auto; }
+.forecast-balance-empty a { color: #193858; font-weight: 700; text-decoration: none; }
+.forecast-alert { display: grid; gap: 5px; margin-top: 18px; padding: 15px 18px; border: 1px solid; border-radius: 10px; line-height: 1.5; }
+.forecast-alert strong { font-size: 15px; }
+.forecast-alert span { font-size: 14px; }
+.forecast-alert-ok { border-color: #c7ead6; background: #eaf8f0; color: #16734e; }
+.forecast-alert-info { border-color: #cdddf0; background: #f0f6fc; color: #365b83; }
+.forecast-alert-warning { border-color: #f0d9ad; background: #fff8e9; color: #8a5a13; }
+.forecast-alert-danger { border-color: #efc7c1; background: #fff2f0; color: #9b342c; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+.revenue-dot { background: #239a6c; }
+.expense-dot { background: #e69a32; }
+.forecast-chart { display: grid; height: 270px; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 14px; margin: 30px 0 28px; padding: 15px 8px 0; border-bottom: 1px solid #e8edf3; }
+.forecast-month { display: flex; height: 100%; min-width: 0; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; }
+.forecast-bars { display: flex; width: 100%; height: 220px; align-items: flex-end; justify-content: center; gap: 6px; }
+.forecast-bar { width: min(30px, 38%); min-height: 2px; border-radius: 7px 7px 2px 2px; }
+.forecast-bar.revenue-bar { background: linear-gradient(180deg, #43b987, #16845b); }
+.forecast-bar.expense-bar { background: linear-gradient(180deg, #f2bd61, #df8c28); }
+.forecast-month-label { color: #748198; font-size: 12px; text-align: center; }
+.forecast-table-wrap { overflow-x: auto; }
+.forecast-table { width: 100%; min-width: 850px; border-collapse: collapse; }
+.forecast-table th, .forecast-table td { padding: 14px 12px; border-bottom: 1px solid #e8edf3; text-align: left; white-space: nowrap; }
+.forecast-table th { color: #748198; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.forecast-table td { color: #243a55; }
+.forecast-table td small { color: #748198; font-size: 11px; }
+.forecast-positive { color: #16845b !important; font-weight: 700; }
+.forecast-negative { color: #a33c32 !important; font-weight: 700; }
+.forecast-disclaimer { max-width: 1000px; margin: 18px 4px 0; color: #748198; line-height: 1.6; }
+.forecast-overdue { border-color: #f0d9ad; }
+.forecast-overdue > p { color: #78551e; font-size: 13px; line-height: 1.55; }
+.forecast-overdue-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.forecast-overdue-links a { color: #8a5a13; font-size: 13px; font-weight: 700; text-decoration: none; }
+.forecast-due-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.forecast-due-grid h4 { margin: 5px 0 10px; color: #17304d; font-size: 15px; }
+.forecast-due-tag { display: inline-block; margin-top: 3px; padding: 3px 6px; border-radius: 999px; background: #fff0ed; color: #b14037; font-size: 10px; font-weight: 700; }
+@media (max-width: 760px) {
+    .forecast-header, .forecast-intro { align-items: flex-start; flex-direction: column; }
+    .forecast-card { padding: 20px; }
+    .forecast-balance, .forecast-balance-empty { grid-template-columns: 1fr; }
+    .forecast-invoice-totals, .forecast-due-grid { grid-template-columns: 1fr; }
+    .forecast-chart { gap: 5px; padding-inline: 0; }
+    .forecast-month-label { font-size: 10px; }
+    .forecast-bar { width: 38%; }
+}

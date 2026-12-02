@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Supprimer un budget — FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/budgets.css' %}">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='budgets' %}
+    <main class="content">
+        <header><div><p class="eyebrow">GESTION FINANCIÈRE</p><h2>Supprimer un budget</h2></div></header>
+        <section class="panel budget-delete-panel">
+            <h3>Confirmer la suppression</h3>
+            <p>Supprimer le budget « {{ budget.categorie }} » de {{ budget.periode_debut|date:"m/Y" }} ({{ budget.montant_prevu|floatformat:0 }} FCFA) ?</p>
+            <form method="post">
+                {% csrf_token %}
+                <button class="budget-delete-confirm" type="submit">Oui, supprimer ce budget</button>
+                <a class="budget-cancel-link" href="{% url 'budgets' %}">Annuler</a>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

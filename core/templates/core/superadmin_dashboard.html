@@ -1,0 +1,199 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Console plateforme — FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/superadmin.css' %}?v=6">
+</head>
+<body class="superadmin-body">
+    {% include 'core/_superadmin_sidebar.html' %}
+
+    <main class="superadmin-main">
+        <header class="superadmin-topbar">
+            <div>
+                <p class="eyebrow">FINPILOT / CONSOLE DE PILOTAGE</p>
+                <h1>Vue générale</h1>
+            </div>
+            <div class="admin-profile">
+                <span class="admin-avatar">{{ request.user.username|first|upper }}</span>
+                <span><strong>{{ request.user.email|default:request.user.username }}</strong><small>Super-administrateur</small></span>
+            </div>
+        </header>
+
+        <section class="welcome-banner">
+            <div>
+                <span class="banner-label">APERÇU DE LA PLATEFORME</span>
+                <h2>Bonjour, {{ request.user.first_name|default:request.user.username }}.</h2>
+                <p>Voici l’activité et l’état des espaces FINPILOT.</p>
+            </div>
+            <div class="banner-date">{{ date_actuelle|date:"d/m/Y" }}</div>
+        </section>
+
+        <section class="admin-metrics" aria-label="Indicateurs de la plateforme">
+            <article class="admin-metric metric-users">
+                <div class="metric-heading"><span class="metric-icon">♙</span><span class="metric-trend">+{{ nouveaux_utilisateurs }} / 30 j</span></div>
+                <span class="metric-label">Utilisateurs</span><strong>{{ nombre_utilisateurs }}</strong><small>{{ utilisateurs_actifs }} comptes actifs</small>
+            </article>
+            <article class="admin-metric metric-orgs">
+                <div class="metric-heading"><span class="metric-icon">▤</span><span class="metric-trend">+{{ nouvelles_organisations }} / 30 j</span></div>
+                <span class="metric-label">Organisations</span><strong>{{ nombre_organisations }}</strong><small>{{ abonnements_sans_organisation }} sans abonnement lié</small>
+            </article>
+            <article class="admin-metric metric-trials">
+                <div class="metric-heading"><span class="metric-icon">◷</span><span class="metric-chip chip-trial">ESSAIS</span></div>
+                <span class="metric-label">Essais en cours</span><strong>{{ essais_actifs }}</strong><small>{{ essais_bientot_termines_count }} se terminent sous 7 jours</small>
+            </article>
+            <article class="admin-metric metric-active">
+                <div class="metric-heading"><span class="metric-icon">✓</span><span class="metric-chip chip-active">ACTIFS</span></div>
+                <span class="metric-label">Abonnements actifs</span><strong>{{ abonnements_actifs }}</strong><small>Offre FINPILOT</small>
+            </article>
+            <article class="admin-metric metric-attention">
+                <div class="metric-heading"><span class="metric-icon">!</span><span class="metric-chip chip-warning">À SUIVRE</span></div>
+                <span class="metric-label">Paiements en retard</span><strong>{{ paiements_en_retard }}</strong><small>{{ abonnements_expires }} abonnement(s) expiré(s)</small>
+            </article>
+            <article class="admin-metric metric-usage">
+                <div class="metric-heading"><span class="metric-icon">⌁</span><span class="metric-chip chip-neutral">USAGE</span></div>
+                <span class="metric-label">Transactions suivies</span><strong>{{ nombre_transactions }}</strong><small>{{ nombre_budgets }} budgets · {{ nombre_alertes_actives }} alertes actives</small>
+            </article>
+        </section>
+
+        <section class="revenue-section" id="encaissements" aria-labelledby="revenue-title">
+            <div class="section-intro">
+                <div><p class="eyebrow">REVENUS FINPILOT</p><h2 id="revenue-title">Chiffre d’affaires encaissé</h2></div>
+                <span class="period-pill">Paiements enregistrés</span>
+            </div>
+            <div class="revenue-metrics">
+                <article class="revenue-metric"><span>Total encaissé</span><strong>{{ total_encaisse|floatformat:0 }} FCFA</strong><small>Cumul des paiements saisis</small></article>
+                <article class="revenue-metric"><span>Ce mois-ci</span><strong>{{ encaisse_ce_mois|floatformat:0 }} FCFA</strong><small>Du 1er au {{ date_actuelle|date:"d/m/Y" }}</small></article>
+                <article class="revenue-metric"><span>Cette année</span><strong>{{ encaisse_cette_annee|floatformat:0 }} FCFA</strong><small>Depuis le 1er janvier {{ date_actuelle|date:"Y" }}</small></article>
+            </div>
+
+            {% if encaissement_enregistre %}<div class="payment-success" role="status">L’encaissement a été enregistré.</div>{% endif %}
+
+            <div class="admin-panels payment-panels">
+                <article class="admin-card revenue-chart-card">
+                    <div class="card-heading"><div><p class="eyebrow">TENDANCE</p><h2>Encaissements des 6 derniers mois</h2></div><span class="period-pill">FCFA</span></div>
+                    <div class="revenue-chart" role="img" aria-label="Graphique des encaissements mensuels sur les six derniers mois">
+                        {% for mois in encaissements_par_mois %}
+                            <div class="revenue-month" title="{{ mois.label }} {{ mois.annee }} : {{ mois.total|floatformat:0 }} FCFA">
+                                <strong>{{ mois.total|floatformat:0 }}</strong>
+                                <div class="revenue-bar-track"><i style="height:{{ mois.hauteur }}%"></i></div>
+                                <span>{{ mois.label }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </article>
+
+                <article class="admin-card payment-form-card">
+                    <div class="card-heading"><div><p class="eyebrow">SAISIE ADMINISTRATIVE</p><h2>Enregistrer un paiement reçu</h2></div><span class="metric-icon">＋</span></div>
+                    <p class="form-explanation">Saisis uniquement un paiement confirmé. Cette saisie comptabilise l’encaissement sans modifier automatiquement le statut de l’abonnement.</p>
+                    <form method="post" class="payment-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="enregistrer_encaissement">
+                        {{ formulaire_encaissement.as_p }}
+                        <button type="submit">Enregistrer l’encaissement</button>
+                    </form>
+                </article>
+            </div>
+
+            <article class="admin-card payment-ledger-card">
+                <div class="card-heading"><div><p class="eyebrow">HISTORIQUE</p><h2>Derniers encaissements</h2></div><a href="#encaissements">Voir le registre ↗</a></div>
+                {% if encaissements_recents %}
+                    <div class="admin-table-wrap"><table><thead><tr><th>Date</th><th>Organisation</th><th>Moyen de paiement</th><th>Référence</th><th>Montant encaissé</th></tr></thead><tbody>
+                        {% for paiement in encaissements_recents %}
+                            <tr><td>{{ paiement.paid_at|date:"d/m/Y" }}</td><td><strong>{{ paiement.organization.name }}</strong></td><td>{{ paiement.get_method_display }}</td><td>{{ paiement.reference|default:"—" }}</td><td><strong>{{ paiement.amount|floatformat:0 }} FCFA</strong></td></tr>
+                        {% endfor %}
+                    </tbody></table></div>
+                {% else %}<div class="empty-state">Aucun encaissement enregistré. Les totaux resteront à zéro jusqu’à la saisie d’un paiement réellement reçu.</div>{% endif %}
+            </article>
+        </section>
+
+        <section class="admin-panels admin-panels-main">
+            <article class="admin-card growth-card">
+                <div class="card-heading">
+                    <div><p class="eyebrow">CROISSANCE</p><h2>Développement de la plateforme</h2></div>
+                    <span class="period-pill">6 derniers mois</span>
+                </div>
+                <div class="growth-legend"><span><i class="legend-user"></i>Utilisateurs inscrits</span><span><i class="legend-org"></i>Organisations créées</span></div>
+                <div class="growth-chart">
+                    {% for mois in croissance %}
+                        <div class="growth-month" title="{{ mois.label }} : {{ mois.utilisateurs }} utilisateurs, {{ mois.organisations }} organisations">
+                            <div class="growth-bars"><i class="growth-bar user-bar" style="height:{{ mois.utilisateurs_pct }}%"></i><i class="growth-bar org-bar" style="height:{{ mois.organisations_pct }}%"></i></div>
+                            <span>{{ mois.label }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="admin-card subscriptions-card">
+                <div class="card-heading"><div><p class="eyebrow">ABONNEMENTS</p><h2>État des espaces</h2></div><a href="{{ admin_abonnements_url }}">Gérer ↗</a></div>
+                <div class="subscription-total"><strong>{{ nombre_abonnements }}</strong><span>abonnement(s) enregistrés</span></div>
+                <div class="subscription-breakdown">
+                    {% for ligne in repartition_abonnements %}
+                        <div class="subscription-row"><span class="status-dot {{ ligne.classe }}"></span><span>{{ ligne.label }}</span><strong>{{ ligne.nombre }}</strong></div>
+                    {% endfor %}
+                    {% if abonnements_sans_organisation %}<div class="subscription-row"><span class="status-dot none"></span><span>Sans abonnement</span><strong>{{ abonnements_sans_organisation }}</strong></div>{% endif %}
+                </div>
+            </article>
+        </section>
+
+        <section class="admin-panels admin-panels-secondary">
+            <article class="admin-card trials-card">
+                <div class="card-heading"><div><p class="eyebrow">RENOUVELLEMENTS</p><h2>Essais bientôt terminés</h2></div><span class="count-pill">{{ essais_bientot_termines|length }}</span></div>
+                {% if essais_bientot_termines %}
+                    <div class="trial-list">
+                        {% for abonnement in essais_bientot_termines %}
+                            <div class="trial-row">
+                                <span class="trial-avatar">{{ abonnement.organization.name|first|upper }}</span>
+                                <span class="trial-info"><strong>{{ abonnement.organization.name }}</strong><small>Fin le {{ abonnement.trial_ends_at|date:"d/m/Y à H:i" }}</small></span>
+                                <span class="days-left">{{ abonnement.jours_restants }} j</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}<div class="empty-state">Aucun essai ne se termine dans les 7 prochains jours.</div>{% endif %}
+            </article>
+            <article class="admin-card invitations-card">
+                <div class="card-heading"><div><p class="eyebrow">COLLABORATION</p><h2>Invitations en attente</h2></div><span class="count-pill">{{ invitations_en_attente }}</span></div>
+                <div class="invitation-stat"><strong>{{ invitations_en_attente }}</strong><span>invitation(s) encore valide(s), non acceptée(s)</span></div>
+                <a class="card-action" href="{{ admin_organisations_url }}">Consulter les organisations ↗</a>
+            </article>
+        </section>
+
+        <section class="admin-panels admin-panels-data">
+            <article class="admin-card table-card">
+                <div class="card-heading"><div><p class="eyebrow">ESPACES CLIENTS</p><h2>Organisations récentes</h2></div><a href="{{ admin_organisations_url }}">Tout voir ↗</a></div>
+                {% if organisations_recentes %}
+                    <div class="admin-table-wrap"><table><thead><tr><th>Organisation</th><th>Propriétaire</th><th>Membres</th><th>Abonnement</th><th>Créée le</th></tr></thead><tbody>
+                        {% for ligne in organisations_recentes %}
+                            <tr><td><strong>{{ ligne.organisation.name }}</strong></td><td>{% if ligne.proprietaire %}{{ ligne.proprietaire.email|default:ligne.proprietaire.username }}{% else %}—{% endif %}</td><td>{{ ligne.membres }}</td><td>{% if ligne.abonnement %}<span class="table-status status-{{ ligne.abonnement.dashboard_status_slug }}">{{ ligne.abonnement.dashboard_status_label }}</span>{% else %}<span class="table-status status-none">Absent</span>{% endif %}</td><td>{{ ligne.organisation.created_at|date:"d/m/Y" }}</td></tr>
+                        {% endfor %}
+                    </tbody></table></div>
+                {% else %}<div class="empty-state">Aucune organisation créée.</div>{% endif %}
+            </article>
+            <article class="admin-card recent-users-card">
+                <div class="card-heading"><div><p class="eyebrow">COMPTES</p><h2>Inscriptions récentes</h2></div><a href="{{ admin_users_url }}">Tout voir ↗</a></div>
+                {% if utilisateurs_recents %}<div class="recent-user-list">
+                    {% for utilisateur in utilisateurs_recents %}
+                        <div class="recent-user"><span class="trial-avatar">{{ utilisateur.username|first|upper }}</span><span class="trial-info"><strong>{{ utilisateur.email|default:utilisateur.username }}</strong><small>Inscrit le {{ utilisateur.date_joined|date:"d/m/Y à H:i" }}</small></span><span class="account-dot {% if utilisateur.is_active %}is-active{% endif %}"></span></div>
+                    {% endfor %}
+                </div>{% else %}<div class="empty-state">Aucun compte utilisateur.</div>{% endif %}
+            </article>
+        </section>
+
+        <section class="admin-card recent-activity-card">
+            <div class="card-heading"><div><p class="eyebrow">ACTIVITÉ PRODUIT</p><h2>Dernières actions dans les espaces</h2></div></div>
+            {% if activites_recentes %}<div class="activity-feed">
+                {% for activite in activites_recentes %}
+                    <div class="feed-row"><span class="feed-dot"></span><span class="feed-message"><strong>{{ activite.organization.name }}</strong><span>{{ activite.message }}</span></span><small>{% if activite.actor %}{{ activite.actor.email|default:activite.actor.username }}{% else %}Compte supprimé{% endif %}<br>{{ activite.created_at|date:"d/m/Y H:i" }}</small></div>
+                {% endfor %}
+            </div>{% else %}<div class="empty-state">Aucune activité enregistrée.</div>{% endif %}
+        </section>
+
+        <footer class="admin-footnote">
+            <span>FINPILOT · Console super-administrateur</span>
+            <span>Les montants reflètent uniquement les paiements saisis par le super-administrateur. Aucun prestataire de paiement n’est connecté.</span>
+        </footer>
+    </main>
+</body>
+</html>

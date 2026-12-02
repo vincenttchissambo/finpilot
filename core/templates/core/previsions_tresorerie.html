@@ -1,0 +1,126 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prévisions de trésorerie — FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/reports.css' %}">
+    <link rel="stylesheet" href="{% static 'core/previsions.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+</head>
+<body>
+{% include 'core/_app_sidebar.html' with active_menu='forecast' %}
+
+    <main class="content forecast-content">
+        <header class="forecast-header">
+            <div>
+                <p class="eyebrow">PLANIFICATION · À PARTIR DU {{ date_aujourd_hui|date:"d/m/Y" }}</p>
+                <h2>Prévisions de trésorerie</h2>
+                <p class="muted">Projette ta trésorerie à partir des opérations futures, des récurrences et des factures encore ouvertes.</p>
+            </div>
+            <a class="report-secondary" href="{% url 'rapports' %}">Retour aux rapports</a>
+        </header>
+
+        <section class="report-card forecast-card">
+            <div class="forecast-intro">
+                <div>
+                    <p class="eyebrow">PROJECTION SUR 6 MOIS</p>
+                    <h3>Évolution estimée sur 6 mois</h3>
+                </div>
+                <div class="forecast-legend" aria-label="Légende du graphique">
+                    <span><i class="legend-dot revenue-dot"></i> Recettes</span>
+                    <span><i class="legend-dot expense-dot"></i> Dépenses</span>
+                </div>
+            </div>
+
+            {% if nombre_mois_actifs %}
+                <p class="forecast-method">Pour les mois après le mois en cours, l’estimation reprend la moyenne des transactions observées sur {{ nombre_mois_actifs }} mois actif{{ nombre_mois_actifs|pluralize }} parmi les trois derniers mois, puis ajoute les opérations futures et les récurrences actives. Les transactions récurrentes déjà générées et les catégories couvertes par une règle active ne sont pas recomptées dans cette moyenne.</p>
+            {% else %}
+                <p class="forecast-method">Aucune transaction récente n’est disponible pour calculer une tendance. Les montants affichés reposent uniquement sur les transactions datées à venir et les récurrences actives.</p>
+            {% endif %}
+            <p class="forecast-method forecast-method-invoices">Les soldes restant dus des factures clients et fournisseurs sont ajoutés au mois de leur échéance. Les factures déjà en retard sont reportées sur le mois en cours et restent signalées comme incertaines.</p>
+
+            {% if solde_actuel != None %}
+                <div class="forecast-balance">
+                    <span>Solde calculé au {{ date_aujourd_hui|date:"d/m/Y" }}</span>
+                    <strong>{{ solde_actuel|floatformat:0 }} FCFA</strong>
+                    <small>À partir du solde de référence du {{ date_solde_reference|date:"d/m/Y" }} et des transactions enregistrées depuis cette date.</small>
+                </div>
+            {% else %}
+                <div class="forecast-balance forecast-balance-empty">
+                    <span>Ajoute un solde de départ pour voir le solde bancaire estimé en fin de mois.</span>
+                    <a href="{% url 'parametres_organisation' %}">Renseigner le solde dans les paramètres →</a>
+                </div>
+            {% endif %}
+
+            <div class="forecast-invoice-totals">
+                <article><span>Factures clients ouvertes à recevoir</span><strong>{{ total_factures_clients|floatformat:0 }} FCFA</strong></article>
+                <article><span>Factures fournisseurs ouvertes à payer</span><strong>{{ total_factures_fournisseurs|floatformat:0 }} FCFA</strong></article>
+            </div>
+
+            <div class="forecast-alert forecast-alert-{{ alerte_prevision.niveau }}" role="status">
+                <strong>{{ alerte_prevision.titre }}</strong>
+                <span>{{ alerte_prevision.texte }}</span>
+            </div>
+
+            <div class="forecast-chart" role="img" aria-label="Comparaison mensuelle des recettes et dépenses prévues">
+                {% for periode in periodes %}
+                    <div class="forecast-month">
+                        <div class="forecast-bars">
+                            <div class="forecast-bar revenue-bar" style="height: {{ periode.recettes_pct }}%;" title="Recettes : {{ periode.recettes|floatformat:0 }} FCFA"></div>
+                            <div class="forecast-bar expense-bar" style="height: {{ periode.depenses_pct }}%;" title="Dépenses : {{ periode.depenses|floatformat:0 }} FCFA"></div>
+                        </div>
+                        <span class="forecast-month-label">{{ periode.label }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="forecast-table-wrap">
+                <table class="forecast-table">
+                    <thead>
+                        <tr>
+                            <th>Mois</th><th>Recettes estimées</th><th>Dont factures clients</th><th>Dépenses estimées</th><th>Dont factures fournisseurs</th><th>Flux net estimé</th>
+                            {% if solde_actuel != None %}<th>Solde estimé en fin de mois</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for periode in periodes %}
+                            <tr>
+                                <td><strong>{{ periode.label }}</strong></td>
+                                <td>{{ periode.recettes|floatformat:0 }} FCFA</td>
+                                <td>{{ periode.factures_clients|floatformat:0 }} FCFA{% if periode.nombre_factures_clients %}<br><small>{{ periode.nombre_factures_clients }} facture(s)</small>{% endif %}</td>
+                                <td>{{ periode.depenses|floatformat:0 }} FCFA</td>
+                                <td>{{ periode.factures_fournisseurs|floatformat:0 }} FCFA{% if periode.nombre_factures_fournisseurs %}<br><small>{{ periode.nombre_factures_fournisseurs }} facture(s)</small>{% endif %}</td>
+                                <td class="{% if periode.resultat < 0 %}forecast-negative{% else %}forecast-positive{% endif %}">{{ periode.resultat|floatformat:0 }} FCFA</td>
+                                {% if solde_actuel != None %}<td class="{% if periode.solde_fin < 0 %}forecast-negative{% else %}forecast-positive{% endif %}">{{ periode.solde_fin|floatformat:0 }} FCFA</td>{% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        {% if clients_en_retard or fournisseurs_en_retard %}
+            <section class="report-card forecast-card forecast-overdue">
+                <div class="forecast-intro"><div><p class="eyebrow">À TRAITER</p><h3>Factures déjà en retard</h3></div></div>
+                <p>Ces soldes sont provisoirement inclus dans le mois en cours. Leur date réelle d’encaissement ou de règlement peut différer.</p>
+                <div class="forecast-overdue-links">{% if clients_en_retard %}<a href="{% url 'ventes' %}">{{ clients_en_retard|length }} facture(s) client à relancer →</a>{% endif %}{% if fournisseurs_en_retard %}<a href="{% url 'fournisseurs' %}">{{ fournisseurs_en_retard|length }} facture(s) fournisseur en retard →</a>{% endif %}</div>
+            </section>
+        {% endif %}
+
+        {% if echeances_clients or echeances_fournisseurs %}
+            <section class="report-card forecast-card forecast-due-card">
+                <div class="forecast-intro"><div><p class="eyebrow">ÉCHÉANCES SUR SIX MOIS</p><h3>Factures ouvertes prises en compte</h3></div></div>
+                <div class="forecast-due-grid">
+                    {% if echeances_clients %}<div><h4>À recevoir des clients</h4><div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>Échéance</th><th>Client · facture</th><th>Solde</th></tr></thead><tbody>{% for ligne in echeances_clients %}<tr><td>{{ ligne.date|date:"d/m/Y" }}{% if ligne.en_retard %}<br><span class="forecast-due-tag">En retard</span>{% endif %}</td><td>{{ ligne.nom }}<br><small>{{ ligne.numero }}</small></td><td>{{ ligne.montant|floatformat:0 }} FCFA</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+                    {% if echeances_fournisseurs %}<div><h4>À payer aux fournisseurs</h4><div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>Échéance</th><th>Fournisseur · facture</th><th>Solde</th></tr></thead><tbody>{% for ligne in echeances_fournisseurs %}<tr><td>{{ ligne.date|date:"d/m/Y" }}{% if ligne.en_retard %}<br><span class="forecast-due-tag">En retard</span>{% endif %}</td><td>{{ ligne.nom }}<br><small>{{ ligne.numero }}</small></td><td>{{ ligne.montant|floatformat:0 }} FCFA</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+                </div>
+            </section>
+        {% endif %}
+
+        <p class="forecast-disclaimer">Il s’agit d’une estimation indicative et non d’une garantie. Les paiements de factures sont supposés intervenir à l’échéance ; ceux déjà en retard sont placés dans le mois en cours. Les opérations non saisies ne sont pas prises en compte. Sans solde de départ, le solde en fin de mois ne peut pas être calculé.</p>
+    </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accès à l’espace — FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <link rel="stylesheet" href="{% static 'core/settings.css' %}">
+</head>
+<body>
+    <main class="content permission-page">
+        <section class="settings-card permission-card">
+            <span class="status-badge status-expired">Accès retiré</span>
+            <h1>Tu n’as plus accès à cet espace</h1>
+            <p class="settings-help">Ton compte a été retiré de l’organisation. Si tu penses qu’il s’agit d’une erreur, contacte le propriétaire de l’espace pour recevoir une nouvelle invitation.</p>
+            <div class="permission-actions">
+                <a class="permission-link" href="{% url 'login' %}">Retour à la connexion</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

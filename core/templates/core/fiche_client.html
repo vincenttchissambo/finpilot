@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FINPILOT — Fiche client</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/ventes.css' %}?v=4">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='ventes' %}
+    <main class="content sales-content">
+        <header>
+            <div><p class="eyebrow">{{ organisation.name }} · COMPTE CLIENT</p><h2>{{ client.name }}</h2>
+                <p class="muted">Historique des factures et des encaissements liés à ce client.</p></div>
+            <a class="sales-export-link" href="{% url 'ventes' %}">Retour aux clients et factures</a>
+        </header>
+        <section class="sales-summary" aria-label="Synthèse du compte client">
+            <article><span>Total facturé</span><strong>{{ total_facture|floatformat:0 }} FCFA</strong><small>{{ factures|length }} facture{{ factures|length|pluralize:"s" }}</small></article>
+            <article><span>Total encaissé</span><strong>{{ total_encaisse|floatformat:0 }} FCFA</strong><small>paiements enregistrés</small></article>
+            <article><span>Reste à recevoir</span><strong>{{ solde_client|floatformat:0 }} FCFA</strong><small>solde des factures</small></article>
+            <article><span>Contact</span><strong class="contact-value">{{ client.email|default:"E-mail non renseigné" }}</strong><small>{{ client.phone|default:"Téléphone non renseigné" }}</small></article>
+        </section>
+        <section class="sales-card sales-table-card">
+            <div class="sales-heading"><div><p class="eyebrow">SUIVI COMMERCIAL</p><h3>Factures du client</h3></div></div>
+            {% if factures %}<div class="sales-table-wrap"><table>
+                <thead><tr><th>Facture</th><th>Description</th><th>Émise le</th><th>Échéance</th><th>Total</th><th>Encaissé</th><th>Reste</th><th>Statut</th><th>Document</th></tr></thead>
+                <tbody>{% for facture in factures %}<tr>
+                    <td><strong>{{ facture.number }}</strong></td><td>{{ facture.description }}</td>
+                    <td>{{ facture.issued_at|date:"d/m/Y" }}</td><td>{{ facture.due_at|date:"d/m/Y" }}</td>
+                    <td>{{ facture.amount|floatformat:0 }} FCFA</td><td>{{ facture.total_encaisse|floatformat:0 }} FCFA</td>
+                    <td><strong>{{ facture.reste_a_encaisser|floatformat:0 }} FCFA</strong></td>
+                    <td><span class="sales-status {% if facture.statut_affiche == 'Payée' %}is-paid{% elif facture.statut_affiche == 'En retard' %}is-late{% elif facture.statut_affiche == 'Partiellement payée' %}is-partial{% endif %}">{{ facture.statut_affiche }}</span></td>
+                    <td><a class="sales-edit-link" href="{% url 'imprimer_facture_client' facture.id %}">Voir / imprimer</a></td>
+                </tr>{% endfor %}</tbody>
+            </table></div>{% else %}<p class="sales-empty">Aucune facture n’est encore associée à ce client.</p>{% endif %}
+        </section>
+        <section class="sales-card sales-table-card">
+            <div class="sales-heading"><div><p class="eyebrow">ARGENT REÇU</p><h3>Historique des encaissements</h3></div></div>
+            {% if paiements %}<div class="sales-table-wrap"><table>
+                <thead><tr><th>Date</th><th>Facture</th><th>Mode de paiement</th><th>Montant</th><th>Reçu</th></tr></thead>
+                <tbody>{% for paiement in paiements %}<tr><td>{{ paiement.paid_at|date:"d/m/Y" }}</td><td>{{ paiement.invoice.number }}</td><td>{{ paiement.get_mode_paiement_display }}</td><td><strong>{{ paiement.amount|floatformat:0 }} FCFA</strong></td><td><a class="sales-edit-link" href="{% url 'imprimer_recu_client' paiement.id %}">Voir le reçu</a></td></tr>{% endfor %}</tbody>
+            </table></div>{% else %}<p class="sales-empty">Aucun encaissement enregistré pour ce client.</p>{% endif %}
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FINPILOT — Budgets</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/budgets.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='budgets' %}
+
+    <main class="content">
+        <header class="budget-page-header">
+            <div>
+                <p class="eyebrow">PILOTAGE FINANCIER</p>
+                <h2>Budgets</h2>
+                <p class="muted">
+                    Compare les dépenses réelles aux montants prévus.
+                </p>
+            </div>
+            {% if peut_modifier %}
+                <a class="budget-create-link" href="#budget-form">+ Créer un budget</a>
+            {% endif %}
+        </header>
+
+        {% if peut_modifier %}
+        <section class="panel budget-form-panel" id="budget-form">
+            <div class="budget-section-heading">
+                <div>
+                    <p class="eyebrow">PLANIFICATION</p>
+                    <h3>Créer un budget mensuel</h3>
+                </div>
+                <span class="budget-step">1 · Nouveau budget</span>
+            </div>
+
+            <form method="post" class="budget-form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit">Enregistrer le budget</button>
+            </form>
+        </section>
+        {% else %}
+        <section class="panel"><p class="muted">Ton rôle permet de consulter les budgets sans les modifier.</p></section>
+        {% endif %}
+
+        <section class="panel budget-list-panel">
+            <div class="budget-section-heading">
+                <div>
+                    <p class="eyebrow">SUIVI</p>
+                    <h3>Budgets par catégorie</h3>
+                </div>
+                <div class="budget-list-actions">
+                    <span class="budget-count">{{ budgets|length }} budget(s)</span>
+                    {% if peut_modifier and budgets_precedents_count %}
+                        <form method="post" class="budget-copy-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="copier_mois_precedent">
+                            <button type="submit">Reprendre {{ budgets_precedents_count }} budget(s) de {{ mois_precedent_budget|date:'m/Y' }} vers {{ mois_courant_budget|date:'m/Y' }}</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if nombre_budgets_copies != None %}
+                <div class="budget-copy-success" role="status">
+                    {{ nombre_budgets_copies }} budget(s) ajouté(s) pour le mois courant.
+                    {% if nombre_budgets_deja_presents != "0" %}{{ nombre_budgets_deja_presents }} catégorie(s) déjà budgétée(s) ont été ignorée(s).{% endif %}
+                </div>
+            {% endif %}
+
+            {% if budgets %}
+                <div class="budget-table-wrap">
+                    <table class="budget-table">
+                        <thead>
+                            <tr>
+                                <th>Catégorie</th>
+                                <th>Mois</th>
+                                <th>Budget prévu</th>
+                                <th>Dépenses réelles</th>
+                                <th>Écart restant</th>
+                                <th>Situation</th>
+                                {% if peut_modifier %}<th>Actions</th>{% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for budget in budgets %}
+                                <tr>
+                                    <td><strong>{{ budget.categorie }}</strong></td>
+                                    <td>{{ budget.periode_debut|date:"m/Y" }}</td>
+                                    <td>{{ budget.montant_prevu|floatformat:0 }} FCFA</td>
+                                    <td>{{ budget.depense_reelle|floatformat:0 }} FCFA</td>
+                                    <td>{{ budget.reste|floatformat:0 }} FCFA</td>
+                                    <td>
+                                        {% if budget.est_depasse %}
+                                            <span class="budget-status budget-over">
+                                                Dépassement
+                                            </span>
+                                        {% else %}
+                                            <span class="budget-status budget-ok">
+                                                Dans le budget
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    {% if peut_modifier %}
+                                        <td class="budget-actions">
+                                            <a href="{% url 'modifier_budget' budget.id %}">Modifier</a>
+                                            <a class="budget-delete-link" href="{% url 'supprimer_budget' budget.id %}">Supprimer</a>
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="budget-empty-state">
+                    <span class="budget-empty-icon">₣</span>
+                    <h4>Aucun budget pour le moment</h4>
+                    <p>
+                        Crée un premier budget pour suivre les dépenses
+                        d’une catégorie sur un mois.
+                    </p>
+                    <a href="#budget-form">Créer mon premier budget</a>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

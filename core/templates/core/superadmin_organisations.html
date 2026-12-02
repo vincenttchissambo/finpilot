@@ -1,0 +1,15 @@
+{% load static %}
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Organisations — Console FINPILOT</title><link rel="stylesheet" href="{% static 'core/superadmin.css' %}?v=6"></head>
+<body class="superadmin-body">
+    {% include 'core/_superadmin_sidebar.html' %}
+    <main class="superadmin-main">
+        <header class="superadmin-topbar"><div><p class="eyebrow">FINPILOT / ESPACES CLIENTS</p><h1>Organisations</h1></div><div class="admin-profile"><span class="admin-avatar">{{ request.user.username|first|upper }}</span><span><strong>{{ request.user.email|default:request.user.username }}</strong><small>Super-administrateur</small></span></div></header>
+        <section class="welcome-banner"><div><span class="banner-label">ESPACES ENTREPRISE</span><h2>Organisations FINPILOT</h2><p>Consulte les propriétaires, les membres et les abonnements associés.</p></div></section>
+        <section class="revenue-metrics list-metrics"><article class="revenue-metric"><span>Organisations</span><strong>{{ total_organisations }}</strong></article><article class="revenue-metric"><span>Avec abonnement</span><strong>{{ organisations_avec_abonnement }}</strong></article><article class="revenue-metric"><span>Résultats affichés</span><strong>{{ page_obj.paginator.count }}</strong></article></section>
+        <section class="admin-card directory-card">
+            <form method="get" class="directory-filters"><label>Rechercher<input type="search" name="q" value="{{ recherche }}" placeholder="Organisation, propriétaire ou e-mail"></label><button type="submit">Rechercher</button>{% if recherche %}<a href="{% url 'superadmin_organisations' %}">Effacer</a>{% endif %}</form>
+            {% if page_obj.object_list %}<div class="admin-table-wrap"><table><thead><tr><th>Organisation</th><th>Propriétaire</th><th>Membres</th><th>Abonnement</th><th>Créée le</th></tr></thead><tbody>{% for organisation in page_obj %}<tr><td><strong>{{ organisation.name }}</strong></td><td>{% if organisation.proprietaire %}{{ organisation.proprietaire.email|default:organisation.proprietaire.username }}{% else %}—{% endif %}</td><td>{{ organisation.nombre_membres }}</td><td>{% if organisation.abonnement_espace %}<span class="table-status status-{{ organisation.abonnement_espace.dashboard_status_slug }}">{{ organisation.abonnement_espace.dashboard_status_label }}</span>{% if organisation.abonnement_espace.status == 'TRIAL' %}<small class="table-subtext">Fin d’essai : {{ organisation.abonnement_espace.trial_ends_at|date:"d/m/Y" }}</small>{% endif %}{% else %}<span class="table-status status-none">Absent</span>{% endif %}</td><td>{{ organisation.created_at|date:"d/m/Y" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state">Aucune organisation ne correspond à cette recherche.</div>{% endif %}
+            {% include 'core/_superadmin_pagination.html' %}
+        </section>
+    </main>
+</body></html>

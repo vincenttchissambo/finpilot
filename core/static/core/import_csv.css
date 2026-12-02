@@ -1,0 +1,137 @@
+.import-page-header {
+    margin-bottom: 26px;
+}
+
+.import-card {
+    margin-bottom: 22px;
+    padding: 30px;
+}
+
+.import-card h3 {
+    margin: 6px 0 10px;
+}
+
+.import-form {
+    max-width: 680px;
+    margin-top: 24px;
+}
+
+.import-template-link {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    padding: 9px 14px;
+    border: 1px solid #d1dcec;
+    border-radius: 9px;
+    background: #fff;
+    color: #193858;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.import-template-help { margin: 10px 0 0; }
+
+.import-form p {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 0 0 18px;
+}
+
+.import-form label {
+    color: #52627a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.import-form input[type="file"] {
+    width: 100%;
+    padding: 16px;
+    border: 1px dashed #b9c8da;
+    border-radius: 12px;
+    background: #f8fafd;
+    color: #52627a;
+}
+
+.import-form button,
+.import-confirm-form button {
+    min-height: 46px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #183556;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.import-form button:hover,
+.import-confirm-form button:hover {
+    background: #254a73;
+}
+
+.import-errors,
+.import-success {
+    margin-top: 22px;
+    padding: 16px 18px;
+    border-radius: 10px;
+}
+
+.import-errors {
+    border: 1px solid #f0b7b7;
+    background: #fff1f1;
+    color: #922b2b;
+}
+
+.import-errors ul {
+    margin-bottom: 0;
+}
+
+.import-success {
+    border: 1px solid #a8d8b8;
+    background: #eaf7ee;
+    color: #17643a;
+    font-weight: 700;
+}
+
+.import-table-wrap {
+    overflow-x: auto;
+}
+
+.import-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.import-table th,
+.import-table td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #e8edf3;
+}
+
+.import-table th {
+    background: #f5f8fc;
+    color: #687991;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.import-confirm-form {
+    margin-top: 20px;
+}
+
+@media (max-width: 650px) {
+    .import-card {
+        padding: 20px;
+    }
+}
+.import-duplicates {
+    margin-top: 18px;
+    padding: 15px 18px;
+    border: 1px solid #ead46a;
+    border-radius: 10px;
+    background: #fff8cc;
+    color: #806500;
+    font-weight: 600;
+}

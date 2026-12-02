@@ -1,0 +1,12 @@
+Bonjour,
+
+{{ invitation.invited_by.get_full_name|default:invitation.invited_by.email }} t’invite à rejoindre l’espace « {{ invitation.organization.name }} » sur FINPILOT avec le rôle {{ invitation.get_role_display }}.
+
+Pour accepter l’invitation, ouvre ce lien :
+{{ invitation_url }}
+
+Ce lien est valable jusqu’au {{ invitation.expires_at|date:"d/m/Y à H:i" }}. Connecte-toi avec l’adresse {{ invitation.email }} pour rejoindre l’espace.
+
+Si tu ne t’attendais pas à cette invitation, tu peux ignorer ce message.
+
+FINPILOT — Le pilotage financier de votre entreprise.

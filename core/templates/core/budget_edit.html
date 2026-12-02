@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modifier un budget — FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/budgets.css' %}">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='budgets' %}
+    <main class="content">
+        <header class="budget-page-header">
+            <div><p class="eyebrow">PLANIFICATION</p><h2>Modifier un budget</h2><p class="muted">{{ budget.categorie }} · {{ budget.periode_debut|date:"m/Y" }}</p></div>
+        </header>
+        <section class="panel budget-form-panel">
+            <form method="post" class="budget-form">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit">Enregistrer les modifications</button>
+                <a class="budget-cancel-link" href="{% url 'budgets' %}">Annuler</a>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FINPILOT — Rapprochement</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/rapprochement.css' %}?v=1">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='reconciliation' %}
+    <main class="content reconciliation-content">
+        <header>
+            <div>
+                <p class="eyebrow">CONTRÔLE DE TRÉSORERIE · {{ releve.organization.name|default:"FINPILOT" }}</p>
+                <h2>Rapprochement des paiements</h2>
+                <p class="muted">Compare un relevé bancaire ou mobile money avec les transactions déjà enregistrées.</p>
+            </div>
+        </header>
+
+        {% if erreurs %}<div class="reconciliation-alert" role="alert">{% for erreur in erreurs %}<p>{{ erreur }}</p>{% endfor %}</div>{% endif %}
+
+        {% if peut_modifier %}
+            <section class="reconciliation-card upload-card">
+                <div><p class="eyebrow">IMPORTER UN RELEVÉ</p><h3>Commencer un rapprochement</h3>
+                    <p class="muted">CSV avec date et libellé, puis soit un montant signé, soit deux colonnes débit et crédit. Formats de date acceptés : jj/mm/aaaa ou aaaa-mm-jj.</p></div>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}<input type="hidden" name="action" value="importer">
+                    {{ formulaire.as_p }}
+                    <button type="submit">Importer le relevé</button>
+                </form>
+            </section>
+        {% else %}
+            <div class="reconciliation-notice">Ton rôle permet de consulter les rapprochements sans importer de relevés ni modifier leur statut.</div>
+        {% endif %}
+
+        {% if releves %}
+            <section class="reconciliation-card statement-list-card">
+                <div class="reconciliation-heading"><div><p class="eyebrow">RELEVÉS IMPORTÉS</p><h3>Historique des rapprochements</h3></div></div>
+                <div class="statement-list">
+                    {% for item in releves %}
+                        <a class="statement-chip {% if item.id == releve.id %}is-selected{% endif %}" href="?releve={{ item.id }}">
+                            <strong>{{ item.file_name }}</strong><span>{{ item.imported_at|date:"d/m/Y à H:i" }} · {{ item.line_count }} lignes</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        {% if releve %}
+            <section class="reconciliation-summary" aria-label="État du rapprochement">
+                <article><span>Lignes du relevé</span><strong>{{ compteurs.total }}</strong></article>
+                <article><span>Rapprochées</span><strong>{{ compteurs.rapprochees }}</strong></article>
+                <article><span>À rapprocher</span><strong>{{ compteurs.a_rapprocher }}</strong></article>
+                <article><span>Ignorées</span><strong>{{ compteurs.ignorees }}</strong></article>
+            </section>
+
+            <section class="reconciliation-card reconciliation-table-card">
+                <div class="reconciliation-heading"><div><p class="eyebrow">{{ releve.file_name }}</p><h3>Opérations du relevé</h3></div></div>
+                {% if lignes %}
+                    <div class="reconciliation-table-wrap"><table>
+                        <thead><tr><th>Date</th><th>Libellé du relevé</th><th>Référence</th><th>Montant</th><th>Correspondance FINPILOT</th><th>État / action</th></tr></thead>
+                        <tbody>{% for ligne in lignes %}
+                            <tr>
+                                <td>{{ ligne.operation_date|date:"d/m/Y" }}</td>
+                                <td>{{ ligne.description }}</td>
+                                <td>{{ ligne.reference|default:"—" }}</td>
+                                <td class="{% if ligne.amount_signed < 0 %}amount-out{% else %}amount-in{% endif %}">{% if ligne.amount_signed < 0 %}−{% else %}+{% endif %}{{ ligne.absolute_amount|floatformat:0 }} FCFA</td>
+                                <td>
+                                    {% if ligne.transaction %}
+                                        <strong>{{ ligne.transaction.description }}</strong><br><span class="reconciliation-secondary">{{ ligne.transaction.date|date:"d/m/Y" }} · {{ ligne.transaction.get_type_display }} · {{ ligne.transaction.montant|floatformat:0 }} FCFA</span>
+                                    {% elif ligne.ignored %}
+                                        <span class="reconciliation-secondary">Cette ligne est exclue du rapprochement.</span>
+                                    {% elif ligne.suggestions %}
+                                        {% if peut_modifier %}
+                                            <form method="post" class="match-form">
+                                                {% csrf_token %}<input type="hidden" name="action" value="rapprocher"><input type="hidden" name="ligne_id" value="{{ ligne.id }}">
+                                                <label class="sr-only" for="transaction-{{ ligne.id }}">Transaction correspondante</label>
+                                                <select id="transaction-{{ ligne.id }}" name="transaction_id" required>
+                                                    {% for suggestion in ligne.suggestions %}<option value="{{ suggestion.id }}">{{ suggestion.date|date:"d/m/Y" }} · {{ suggestion.description }} · {{ suggestion.montant|floatformat:0 }} FCFA</option>{% endfor %}
+                                                </select>
+                                                <button type="submit">Confirmer</button>
+                                            </form>
+                                        {% else %}<span class="reconciliation-secondary">{{ ligne.suggestions|length }} correspondance(s) possible(s)</span>{% endif %}
+                                    {% else %}<span class="reconciliation-secondary">Aucun candidat de même sens et montant trouvé à moins de 30 jours. <a href="{% url 'transactions' %}">Enregistre la transaction puis reviens ici.</a></span>{% endif %}
+                                </td>
+                                <td>
+                                    {% if ligne.transaction %}
+                                        <span class="reconciliation-status is-matched">Rapprochée</span>
+                                        {% if peut_modifier %}<form method="post" class="inline-action">{% csrf_token %}<input type="hidden" name="action" value="dissocier"><input type="hidden" name="ligne_id" value="{{ ligne.id }}"><button class="quiet-button" type="submit">Annuler</button></form>{% endif %}
+                                    {% elif ligne.ignored %}
+                                        <span class="reconciliation-status is-ignored">Ignorée</span>
+                                        {% if peut_modifier %}<form method="post" class="inline-action">{% csrf_token %}<input type="hidden" name="action" value="reactiver"><input type="hidden" name="ligne_id" value="{{ ligne.id }}"><button class="quiet-button" type="submit">Réactiver</button></form>{% endif %}
+                                    {% else %}
+                                        <span class="reconciliation-status is-pending">À rapprocher</span>
+                                        {% if peut_modifier %}<form method="post" class="inline-action">{% csrf_token %}<input type="hidden" name="action" value="ignorer"><input type="hidden" name="ligne_id" value="{{ ligne.id }}"><button class="quiet-button" type="submit">Ignorer</button></form>{% endif %}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}</tbody>
+                    </table></div>
+                    {% if page_obj.has_other_pages %}<nav class="reconciliation-pagination" aria-label="Pages du relevé">
+                        {% if page_obj.has_previous %}<a href="?releve={{ releve.id }}&amp;page={{ page_obj.previous_page_number }}">Précédent</a>{% endif %}
+                        <span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+                        {% if page_obj.has_next %}<a href="?releve={{ releve.id }}&amp;page={{ page_obj.next_page_number }}">Suivant</a>{% endif %}
+                    </nav>{% endif %}
+                {% else %}<p class="muted">Ce relevé ne contient aucune ligne.</p>{% endif %}
+            </section>
+        {% else %}
+            <section class="reconciliation-card empty-state"><h3>Pas encore de relevé</h3><p class="muted">Importe un relevé CSV pour comparer ses opérations aux transactions FINPILOT.</p></section>
+        {% endif %}
+    </main>
+</body>
+</html>

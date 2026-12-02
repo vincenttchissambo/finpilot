@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Avis de règlement — {{ paiement.bill.number }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 30px 16px; background: #eef2f7; color: #172b45; font-family: Arial, Helvetica, sans-serif; }
+        .actions { width: min(800px, 100%); margin: 0 auto 14px; display: flex; justify-content: flex-end; gap: 10px; }
+        .actions a, .actions button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid #d3deea; border-radius: 9px; background: #fff; color: #183a5b; font: 700 14px Arial, sans-serif; text-decoration: none; cursor: pointer; }
+        .actions button { border-color: #183a5b; background: #183a5b; color: #fff; }
+        .sheet { width: min(800px, 100%); min-height: 900px; margin: 0 auto; padding: 58px 64px; background: #fff; box-shadow: 0 12px 36px #19385818; }
+        header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 26px; border-bottom: 3px solid #1d9a70; }
+        .brand { margin: 0; color: #193858; font-size: 26px; font-weight: 800; letter-spacing: .04em; }
+        .org { margin: 7px 0; color: #71839a; font-size: 13px; }
+        h1 { margin: 0; color: #193858; font-size: 27px; text-align: right; }
+        .reference { margin: 8px 0 0; color: #71839a; font-size: 13px; text-align: right; }
+        .eyebrow { margin: 0 0 10px; color: #74869b; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        .party { margin: 34px 0; }
+        .party strong { color: #193858; font-size: 18px; }
+        .detail { margin-top: 6px; color: #71839a; font-size: 13px; }
+        .amount { margin: 35px 0 24px; padding: 24px; border-radius: 14px; background: #f1f5fa; text-align: center; }
+        .amount span { display: block; color: #63778d; font-size: 13px; }
+        .amount strong { display: block; margin-top: 7px; color: #193858; font-size: 30px; }
+        .rows { margin-top: 22px; border-top: 1px solid #e1e8f0; }
+        .row { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid #e1e8f0; color: #60758d; font-size: 14px; }
+        .row strong { color: #193858; text-align: right; }
+        .footer { margin-top: 62px; padding-top: 16px; border-top: 1px solid #e2e9f1; color: #8291a4; font-size: 11px; line-height: 1.6; text-align: center; }
+        @media (max-width: 600px) { body { padding: 12px 8px; } .sheet { min-height: 0; padding: 28px 20px; } header { flex-direction: column; } h1, .reference { text-align: left; } }
+        @media print { @page { size: A4; margin: 14mm; } body { padding: 0; background: #fff; } .actions { display: none !important; } .sheet { width: 100%; min-height: 0; margin: 0; padding: 0; box-shadow: none; } .footer { margin-top: 48px; } }
+    </style>
+</head>
+<body>
+    <nav class="actions" aria-label="Actions sur l’avis de règlement">
+        <a href="{% url 'fournisseurs' %}">Retour aux factures fournisseurs</a>
+        <button type="button" onclick="window.print()">Imprimer / enregistrer en PDF</button>
+    </nav>
+    <main class="sheet">
+        <header>
+            <div><p class="brand">FINPILOT</p><p class="org">{{ organisation.name }}</p></div>
+            <div><h1>AVIS DE RÈGLEMENT</h1><p class="reference">Règlement n° {{ paiement.id }} · Facture {{ paiement.bill.number }}</p></div>
+        </header>
+        <section class="party">
+            <p class="eyebrow">Fournisseur payé</p>
+            <strong>{{ paiement.bill.supplier.name }}</strong>
+            {% if paiement.bill.supplier.email %}<p class="detail">{{ paiement.bill.supplier.email }}</p>{% endif %}
+            {% if paiement.bill.supplier.phone %}<p class="detail">{{ paiement.bill.supplier.phone }}</p>{% endif %}
+        </section>
+        <section class="amount"><span>Montant réglé le {{ paiement.paid_at|date:"d/m/Y" }}</span><strong>{{ paiement.amount|floatformat:0 }} FCFA</strong></section>
+        <section class="rows" aria-label="Détails du règlement">
+            <div class="row"><span>Facture concernée</span><strong>{{ paiement.bill.number }} · {{ paiement.bill.description }}</strong></div>
+            <div class="row"><span>Mode de paiement</span><strong>{{ paiement.get_mode_paiement_display }}</strong></div>
+            <div class="row"><span>Total réglé sur la facture après ce paiement</span><strong>{{ total_regle_apres|floatformat:0 }} FCFA</strong></div>
+            <div class="row"><span>Solde restant après ce paiement</span><strong>{{ reste_apres|floatformat:0 }} FCFA</strong></div>
+        </section>
+        <footer class="footer">{{ organisation.name }} · Avis de règlement {{ paiement.id }}<br>Récapitulatif interne généré depuis le règlement enregistré dans FINPILOT.</footer>
+    </main>
+</body>
+</html>

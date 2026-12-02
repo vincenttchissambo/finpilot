@@ -1,0 +1,90 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Journal d’activité — FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/activity.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='activity' %}
+    <main class="content activity-content">
+        <header>
+            <div>
+                <p class="eyebrow">ESPACE ENTREPRISE</p>
+                <h2>Journal d’activité</h2>
+                <p class="muted">Retrouve et exporte les actions réalisées par les membres de cet espace.</p>
+            </div>
+            <a class="activity-export" href="{% url 'journal_activite' %}?{% if query_string %}{{ query_string }}&amp;{% endif %}export=csv">Exporter en CSV</a>
+        </header>
+
+        <section class="panel activity-filters">
+            <form method="get">
+                <div>
+                    <label for="activity-search">Mot-clé ou membre</label>
+                    <input id="activity-search" type="search" name="q" value="{{ recherche }}" placeholder="Nom, e-mail ou détail">
+                </div>
+                <div>
+                    <label for="activity-action">Type d’action</label>
+                    <select id="activity-action" name="action">
+                        <option value="">Toutes les actions</option>
+                        {% for valeur, libelle in actions %}
+                            <option value="{{ valeur }}" {% if action_filtre == valeur %}selected{% endif %}>{{ libelle }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="activity-start">Du</label>
+                    <input id="activity-start" type="date" name="date_debut" value="{{ date_debut }}">
+                </div>
+                <div>
+                    <label for="activity-end">Au</label>
+                    <input id="activity-end" type="date" name="date_fin" value="{{ date_fin }}">
+                </div>
+                <div class="activity-filter-actions">
+                    <button type="submit">Filtrer</button>
+                    <a href="{% url 'journal_activite' %}">Effacer</a>
+                </div>
+            </form>
+            <p class="activity-result-count">{{ nombre_resultats }} résultat(s)</p>
+        </section>
+
+        {% if erreur_periode %}
+            <p class="activity-filter-error" role="alert">La période est invalide. Vérifie les dates et leur ordre.</p>
+        {% endif %}
+
+        {% if activites %}
+            <section class="activity-list" aria-label="Activité récente">
+                {% for activite in activites %}
+                    <article class="panel activity-item">
+                        <span class="activity-marker" aria-hidden="true">•</span>
+                        <div class="activity-details">
+                            <p>{{ activite.message }}</p>
+                            <span>
+                                {% if activite.actor %}{{ activite.actor.email|default:activite.actor.username }}{% else %}Compte supprimé{% endif %}
+                                · {{ activite.action_libelle }} · {{ activite.created_at|date:"d/m/Y à H:i" }}
+                            </span>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+            {% if activites.has_other_pages %}
+                <nav class="activity-pagination" aria-label="Pages du journal">
+                    {% if activites.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ activites.previous_page_number }}">Précédent</a>{% endif %}
+                    <span>Page {{ activites.number }} sur {{ activites.paginator.num_pages }}</span>
+                    {% if activites.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ activites.next_page_number }}">Suivant</a>{% endif %}
+                </nav>
+            {% endif %}
+        {% else %}
+            <section class="panel activity-empty">
+                <span aria-hidden="true">◷</span>
+                <h3>Aucune activité enregistrée pour le moment</h3>
+                <p class="muted">Les prochaines créations, modifications, suppressions et imports apparaîtront ici.</p>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

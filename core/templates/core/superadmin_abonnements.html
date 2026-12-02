@@ -1,0 +1,15 @@
+{% load static %}
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Abonnements — Console FINPILOT</title><link rel="stylesheet" href="{% static 'core/superadmin.css' %}?v=6"></head>
+<body class="superadmin-body">
+    {% include 'core/_superadmin_sidebar.html' %}
+    <main class="superadmin-main">
+        <header class="superadmin-topbar"><div><p class="eyebrow">FINPILOT / SUIVI COMMERCIAL</p><h1>Abonnements</h1></div><div class="admin-profile"><span class="admin-avatar">{{ request.user.username|first|upper }}</span><span><strong>{{ request.user.email|default:request.user.username }}</strong><small>Super-administrateur</small></span></div></header>
+        <section class="welcome-banner"><div><span class="banner-label">SUIVI DES OFFRES</span><h2>État des abonnements</h2><p>Recherche les espaces et filtre les essais, abonnements actifs et expirés.</p></div></section>
+        <section class="revenue-metrics list-metrics"><article class="revenue-metric"><span>Abonnements enregistrés</span><strong>{{ total_abonnements }}</strong></article><article class="revenue-metric"><span>Abonnements actifs</span><strong>{{ abonnements_actifs_liste }}</strong></article><article class="revenue-metric"><span>Essais en cours</span><strong>{{ essais_actifs_liste }}</strong></article></section>
+        <section class="admin-card directory-card">
+            <form method="get" class="directory-filters"><label>Organisation<input type="search" name="q" value="{{ recherche }}" placeholder="Nom de l’organisation"></label><label>Statut<select name="statut"><option value="">Tous les statuts</option>{% for valeur, libelle in choix_statuts %}<option value="{{ valeur }}" {% if statut == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}</select></label><button type="submit">Filtrer</button>{% if recherche or statut %}<a href="{% url 'superadmin_abonnements' %}">Effacer</a>{% endif %}</form>
+            {% if page_obj.object_list %}<div class="admin-table-wrap"><table><thead><tr><th>Organisation</th><th>Offre</th><th>Statut</th><th>Fin d’essai</th><th>Fin de période</th><th>Créé le</th></tr></thead><tbody>{% for abonnement in page_obj %}<tr><td><strong>{{ abonnement.organization.name }}</strong></td><td>{{ abonnement.get_plan_display }}</td><td><span class="table-status status-{{ abonnement.dashboard_status_slug }}">{{ abonnement.dashboard_status_label }}</span></td><td>{% if abonnement.trial_ends_at %}{{ abonnement.trial_ends_at|date:"d/m/Y" }}{% else %}—{% endif %}</td><td>{% if abonnement.current_period_ends_at %}{{ abonnement.current_period_ends_at|date:"d/m/Y" }}{% else %}—{% endif %}</td><td>{{ abonnement.created_at|date:"d/m/Y" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state">Aucun abonnement ne correspond à ces critères.</div>{% endif %}
+            {% include 'core/_superadmin_pagination.html' %}
+        </section>
+    </main>
+</body></html>

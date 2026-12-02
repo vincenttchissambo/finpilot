@@ -1,0 +1,288 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Paramètres de l’organisation — FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/settings.css' %}">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='settings' %}
+
+    <main class="content settings-content">
+        <header class="settings-header">
+            <div>
+                <p class="eyebrow">ESPACE ENTREPRISE</p>
+                <h2>Paramètres</h2>
+                <p class="muted">Gère les informations et l’accès à ton espace FINPILOT.</p>
+            </div>
+        </header>
+
+        {% if modification_enregistree %}
+            <div class="settings-success" role="status">Les paramètres de l’entreprise ont été enregistrés.</div>
+        {% endif %}
+        {% if solde_enregistre %}
+            <div class="settings-success" role="status">Le solde de référence a été enregistré.</div>
+        {% endif %}
+
+        <div class="settings-grid">
+            <section class="settings-card security-card">
+                <div class="settings-card-heading">
+                    <div>
+                        <p class="eyebrow">SÉCURITÉ DU COMPTE</p>
+                        <h3>Mot de passe</h3>
+                    </div>
+                    <span class="settings-icon" aria-hidden="true">⌑</span>
+                </div>
+                <p class="settings-help">Mets à jour le mot de passe utilisé pour te connecter à FINPILOT.</p>
+                <a class="security-action" href="{% url 'mot_de_passe' %}">Changer mon mot de passe</a>
+            </section>
+
+            <section class="settings-card organization-card">
+                <div class="settings-card-heading">
+                    <div>
+                        <p class="eyebrow">ORGANISATION</p>
+                        <h3>Informations de l’entreprise</h3>
+                    </div>
+                    <span class="settings-icon" aria-hidden="true">⌂</span>
+                </div>
+
+                {% if peut_modifier %}
+                    <form method="post" class="settings-form">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit">Enregistrer les modifications</button>
+                    </form>
+                {% else %}
+                    <p class="settings-label">Nom de l’entreprise</p>
+                    <p class="organization-name">{{ organisation.name }}</p>
+                    <p class="settings-help">Seul le propriétaire peut modifier ces informations.</p>
+                {% endif %}
+                <div class="organization-meta">
+                    <span>Membres dans l’espace</span>
+                    <strong>{{ membres|length }}</strong>
+                    <span>Ton rôle</span>
+                    <strong>{{ membership.get_role_display }}</strong>
+                </div>
+            </section>
+
+            <section class="settings-card balance-reference-card" id="solde-reference">
+                <div class="settings-card-heading">
+                    <div>
+                        <p class="eyebrow">PRÉVISIONS</p>
+                        <h3>Solde de départ</h3>
+                    </div>
+                    <span class="settings-icon" aria-hidden="true">₣</span>
+                </div>
+                <p class="settings-help">Indique le solde disponible et la date à laquelle tu l’as constaté. FINPILOT ajoutera ensuite les transactions datées après ce jour pour calculer le solde estimé.</p>
+                {% if peut_modifier %}
+                    <form method="post" class="settings-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="modifier_solde">
+                        {{ solde_form.as_p }}
+                        <button type="submit">Enregistrer le solde</button>
+                    </form>
+                {% elif organisation.solde_reference != None %}
+                    <p class="settings-label">Solde au {{ organisation.date_solde_reference|date:"d/m/Y" }}</p>
+                    <p class="organization-name">{{ organisation.solde_reference|floatformat:0 }} FCFA</p>
+                {% else %}
+                    <p class="settings-help">Aucun solde de départ n’a encore été renseigné par le propriétaire.</p>
+                {% endif %}
+            </section>
+
+            <section class="settings-card subscription-card">
+                <div class="settings-card-heading">
+                    <div>
+                        <p class="eyebrow">ABONNEMENT</p>
+                        <h3>Offre FINPILOT</h3>
+                    </div>
+                    <span class="status-badge status-{{ abonnement.status|lower }}">
+                        {{ abonnement.get_status_display }}
+                    </span>
+                </div>
+
+                {% if jours_essai_restants != None %}
+                    <p class="trial-days">
+                        <strong>{{ jours_essai_restants }}</strong>
+                        jour{{ jours_essai_restants|pluralize }} restant{{ jours_essai_restants|pluralize }}
+                    </p>
+                    <div class="trial-progress" role="progressbar" aria-label="Progression de la période d’essai" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progression_essai }}">
+                        <span style="width: {{ progression_essai }}%"></span>
+                    </div>
+                    <p class="settings-help">Fin de l’essai : {{ abonnement.trial_ends_at|date:"d/m/Y à H:i" }}</p>
+                {% elif abonnement.status == "ACTIVE" and abonnement.current_period_ends_at %}
+                    <p class="settings-help">Prochaine échéance : {{ abonnement.current_period_ends_at|date:"d/m/Y" }}</p>
+                {% else %}
+                    <p class="settings-help">Les informations de renouvellement seront disponibles ici.</p>
+                {% endif %}
+
+                <div class="subscription-note">
+                    <strong>Une seule offre</strong>
+                    <span>Toutes les fonctionnalités FINPILOT sont incluses pendant l’essai.</span>
+                </div>
+            </section>
+
+            {% if peut_modifier %}
+                <section class="settings-card data-export-card">
+                    <div class="settings-card-heading">
+                        <div>
+                            <p class="eyebrow">PORTABILITÉ DES DONNÉES</p>
+                            <h3>Exporter les données de l’entreprise</h3>
+                        </div>
+                        <span class="settings-icon" aria-hidden="true">↓</span>
+                    </div>
+                    <p class="settings-help">Télécharge les clients, fournisseurs, factures, paiements, transactions, budgets, rapprochements, relances, le journal d’activité et les justificatifs dans une archive ZIP.</p>
+                    <a class="security-action" href="{% url 'exporter_donnees_organisation' %}">Télécharger une copie complète</a>
+                </section>
+            {% endif %}
+
+            <section class="settings-card members-card">
+                <div class="settings-card-heading">
+                    <div>
+                        <p class="eyebrow">ÉQUIPE</p>
+                        <h3>Membres de l’espace</h3>
+                    </div>
+                    <span class="member-count">{{ membres|length }}</span>
+                </div>
+
+                <div class="member-list">
+                    {% if membre_modifie %}<div class="settings-success" role="status">Le rôle du membre a été modifié.</div>{% endif %}
+                    {% if membre_retire %}<div class="settings-success" role="status">Le membre a été retiré de l’espace.</div>{% endif %}
+                    {% if gestion_equipe_refusee %}<div class="settings-error" role="alert">Cette action est impossible pour le propriétaire ou pour ton propre compte.</div>{% endif %}
+                    {% for membre in membres %}
+                        <div class="member-row">
+                            <span class="member-avatar" aria-hidden="true">{{ membre.user.email|first|upper }}</span>
+                            <div class="member-identity">
+                                <strong>{{ membre.user.email }}</strong>
+                                <span>
+                                    {{ membre.get_role_display }}
+                                    {% if membre.role == "ADMIN" %} · peut gérer les données{% endif %}
+                                    {% if membre.role == "TREASURER" %} · peut gérer les opérations financières et corriger les factures fournisseurs{% endif %}
+                                    {% if membre.role == "MEMBER" %} · consultation uniquement{% endif %}
+                                </span>
+                            </div>
+                            {% if membre.user_id == request.user.id %}
+                                <span class="you-badge">Vous</span>
+                            {% endif %}
+                            {% if peut_modifier and membre.user_id != request.user.id and membre.role != "OWNER" %}
+                                <div class="member-actions">
+                                    <form method="post" class="member-role-form">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="modifier_role_membre">
+                                        <input type="hidden" name="membership_id" value="{{ membre.id }}">
+                                        <label class="sr-only" for="member-role-{{ membre.id }}">Rôle de {{ membre.user.email }}</label>
+                                        <select id="member-role-{{ membre.id }}" name="role">
+                                            <option value="ADMIN" {% if membre.role == "ADMIN" %}selected{% endif %}>Administrateur</option>
+                                            <option value="TREASURER" {% if membre.role == "TREASURER" %}selected{% endif %}>Trésorier / Trésorière</option>
+                                            <option value="MEMBER" {% if membre.role == "MEMBER" %}selected{% endif %}>Membre</option>
+                                        </select>
+                                        <button type="submit">Enregistrer</button>
+                                    </form>
+                                    <form method="post" onsubmit="return confirm('Retirer ce membre de l’espace ?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="retirer_membre">
+                                        <input type="hidden" name="membership_id" value="{{ membre.id }}">
+                                        <button class="remove-member-button" type="submit">Retirer</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p class="settings-help">Aucun membre n’est encore associé à cet espace.</p>
+                    {% endfor %}
+                </div>
+                <p class="settings-help team-note">
+                    Les administrateurs peuvent créer et modifier les données. Les membres peuvent les consulter sans les modifier.
+                </p>
+            </section>
+
+            {% if peut_modifier %}
+                <section class="settings-card invite-card">
+                    <div class="settings-card-heading">
+                        <div>
+                            <p class="eyebrow">INVITATIONS</p>
+                            <h3>Ajouter un membre</h3>
+                        </div>
+                        <span class="settings-icon" aria-hidden="true">＋</span>
+                    </div>
+                    <p class="settings-help invite-help">
+                        Indique son adresse e-mail et son rôle. FINPILOT lui enverra une invitation valable 7 jours. Tu pourras aussi copier le lien si nécessaire.
+                    </p>
+                    <form method="post" class="settings-form invitation-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="creer_invitation">
+                        {{ invite_form.as_p }}
+                        <button type="submit">Créer et envoyer l’invitation</button>
+                    </form>
+
+                    {% if invitation_creee %}
+                        <div class="invitation-created" role="status">
+                            {% if invitation_email_status == "envoye" %}
+                                <strong>Invitation transmise au service e-mail pour {{ invitation_creee.email }}.</strong>
+                            {% elif invitation_email_status == "console" %}
+                                <strong>Invitation créée pour {{ invitation_creee.email }}.</strong>
+                                <p class="settings-help">En mode local, le message est affiché dans le terminal du serveur et n’est pas envoyé. Le lien ci-dessous reste utilisable.</p>
+                            {% elif invitation_email_status == "echec" %}
+                                <strong>L’invitation est créée, mais l’e-mail n’a pas pu être envoyé à {{ invitation_creee.email }}.</strong>
+                                <p class="settings-help">Vérifie la configuration e-mail. Tu peux copier le lien ci-dessous en attendant.</p>
+                            {% else %}
+                                <strong>Lien prêt à partager avec {{ invitation_creee.email }}</strong>
+                            {% endif %}
+                            <div class="invite-link-row">
+                                <input id="invitation-link-created" type="text" readonly value="{{ invitation_creee.url }}" aria-label="Lien d’invitation">
+                                <button type="button" class="copy-link-button" data-copy-target="invitation-link-created">Copier</button>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if invitation_retiree %}
+                        <div class="settings-success" role="status">L’invitation a été révoquée.</div>
+                    {% endif %}
+
+                    {% if invitations %}
+                        <div class="pending-invitations">
+                            <h4>Liens en attente</h4>
+                            {% for invitation in invitations %}
+                                <div class="pending-invitation-row">
+                                    <div class="pending-invitation-details">
+                                        <strong>{{ invitation.email }}</strong>
+                                        <span>{{ invitation.get_role_display }} · expire le {{ invitation.expires_at|date:"d/m/Y" }}</span>
+                                    </div>
+                                    <div class="invite-link-row">
+                                        <input id="invitation-link-{{ invitation.id }}" type="text" readonly value="{{ invitation.url }}" aria-label="Lien d’invitation pour {{ invitation.email }}">
+                                        <button type="button" class="copy-link-button" data-copy-target="invitation-link-{{ invitation.id }}">Copier</button>
+                                    </div>
+                                    <form method="post" class="revoke-invitation-form">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="annuler_invitation">
+                                        <input type="hidden" name="invitation_id" value="{{ invitation.id }}">
+                                        <button type="submit">Révoquer ce lien</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </section>
+            {% endif %}
+        </div>
+    </main>
+    <script>
+        document.querySelectorAll("[data-copy-target]").forEach((button) => {
+            button.addEventListener("click", async () => {
+                const field = document.getElementById(button.dataset.copyTarget);
+                try {
+                    await navigator.clipboard.writeText(field.value);
+                    button.textContent = "Copié";
+                } catch (error) {
+                    field.select();
+                    document.execCommand("copy");
+                    button.textContent = "Copié";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

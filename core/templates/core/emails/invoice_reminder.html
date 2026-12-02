@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<body style="margin:0;padding:28px;background:#f3f6fb;color:#18324f;font-family:Arial,sans-serif;line-height:1.6">
+  <table role="presentation" style="width:100%;max-width:600px;margin:0 auto;border-collapse:collapse;background:#fff;border:1px solid #e1e8f2;border-radius:14px">
+    <tr><td style="padding:30px">
+      <p style="margin:0 0 8px;color:#16815d;font-size:12px;font-weight:bold;letter-spacing:1px">{{ organization.name }}</p>
+      <h1 style="margin:0 0 18px;font-size:23px;line-height:1.3">Rappel de règlement</h1>
+      <p>Bonjour {{ invoice.customer.name }},</p>
+      <p>Petit rappel concernant la facture <strong>{{ invoice.number }}</strong> — {{ invoice.description }}.</p>
+      <table role="presentation" style="width:100%;margin:20px 0;border-collapse:collapse;background:#f5f8fb;border-radius:9px">
+        <tr><td style="padding:10px 13px;color:#64768b">Montant restant</td><td style="padding:10px 13px;text-align:right;font-weight:bold">{{ amount_due|floatformat:0 }} FCFA</td></tr>
+        <tr><td style="padding:10px 13px;color:#64768b">Échéance</td><td style="padding:10px 13px;text-align:right;font-weight:bold">{{ invoice.due_at|date:"d/m/Y" }}</td></tr>
+      </table>
+      {% if days_late %}<p style="color:#a33c32">Cette facture est échue depuis {{ days_late }} jour{{ days_late|pluralize }}.</p>{% endif %}
+      <p>Peux-tu nous confirmer la date prévue de règlement ? Si le paiement a déjà été effectué, merci de ne pas tenir compte de ce rappel.</p>
+      <p>Cordialement,<br><strong>{{ organization.name }}</strong></p>
+      <hr style="margin:24px 0;border:0;border-top:1px solid #e8edf3">
+      <p style="margin:0;font-size:12px;color:#8291a3">Message envoyé depuis FINPILOT.</p>
+    </td></tr>
+  </table>
+</body>
+</html>

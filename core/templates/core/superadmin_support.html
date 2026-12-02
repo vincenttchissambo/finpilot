@@ -1,0 +1,46 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Assistance — Console FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/superadmin.css' %}?v=6">
+</head>
+<body class="superadmin-body">
+    {% include 'core/_superadmin_sidebar.html' %}
+    <main class="superadmin-main">
+        <header class="superadmin-topbar">
+            <div><p class="eyebrow">FINPILOT / RELATION UTILISATEURS</p><h1>Assistance</h1></div>
+            <div class="admin-profile"><span class="admin-avatar">{{ request.user.username|first|upper }}</span><span><strong>{{ request.user.email|default:request.user.username }}</strong><small>Super-administrateur</small></span></div>
+        </header>
+        <section class="welcome-banner"><div><span class="banner-label">SUPPORT CLIENT</span><h2>Demandes des utilisateurs</h2><p>Échange avec les utilisateurs dans chaque conversation et mets le statut à jour.</p></div></section>
+        {% if messages %}<div class="support-admin-messages" aria-live="polite">{% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+        <section class="revenue-metrics list-metrics"><article class="revenue-metric"><span>Demandes reçues</span><strong>{{ demandes_total }}</strong></article><article class="revenue-metric"><span>À traiter</span><strong>{{ demandes_ouvertes }}</strong></article></section>
+        <section class="admin-card directory-card">
+            <form method="get" class="directory-filters"><label>Statut<select name="statut"><option value="">Tous les statuts</option>{% for valeur, libelle in choix_statuts %}<option value="{{ valeur }}" {% if statut == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}</select></label><button type="submit">Filtrer</button>{% if statut %}<a href="{% url 'superadmin_support' %}">Effacer</a>{% endif %}</form>
+            {% for ticket in page_obj %}
+                <article class="admin-support-ticket">
+                    <div class="admin-support-heading"><div><span>{{ ticket.get_category_display }} · {{ ticket.organization.name }}</span><h2>{{ ticket.subject }}</h2><small>{{ ticket.created_by.email|default:ticket.created_by.username|default:"Compte supprimé" }} · {{ ticket.created_at|date:"d/m/Y à H:i" }}</small></div><span class="support-status status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></div>
+                    <div class="admin-support-conversation" aria-label="Conversation de la demande {{ ticket.subject }}">
+                        {% for message in ticket.messages.all %}
+                            <div class="admin-support-message {% if message.sender == 'support' %}from-support{% else %}from-user{% endif %}">
+                                <strong>{% if message.sender == 'support' %}Assistance FINPILOT{% else %}{{ message.author.email|default:message.author.username|default:"Utilisateur" }}{% endif %}</strong>
+                                <p>{{ message.body|linebreaksbr }}</p>
+                                <small>{{ message.created_at|date:"d/m/Y à H:i" }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <form method="post" class="admin-support-form">
+                        {% csrf_token %}<input type="hidden" name="action" value="repondre_ticket"><input type="hidden" name="ticket_id" value="{{ ticket.id }}"><input type="hidden" name="filtre_statut" value="{{ statut }}">
+                        <label>Statut<select name="status">{% for valeur, libelle in choix_statuts %}<option value="{{ valeur }}" {% if ticket.status == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}</select></label>
+                        <label>Nouveau message visible par l’utilisateur<textarea name="response" rows="4" maxlength="5000" placeholder="Écris ta réponse ici…"></textarea></label>
+                        <button type="submit">Envoyer / enregistrer</button>
+                    </form>
+                </article>
+            {% empty %}<div class="empty-state">Aucune demande pour le moment.</div>{% endfor %}
+            {% include 'core/_superadmin_pagination.html' %}
+        </section>
+    </main>
+</body>
+</html>

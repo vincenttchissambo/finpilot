@@ -1,0 +1,45 @@
+.profitability-content { max-width: 1600px; }
+.profitability-filter, .profitability-card { margin-bottom: 18px; padding: 22px; border: 1px solid #dce6f1; border-radius: 16px; background: #fff; box-shadow: 0 8px 26px #10243f08; }
+.profitability-filter { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.profitability-filter .eyebrow, .profitability-card .eyebrow { margin: 0 0 6px; color: #7186a0; font-size: 11px; font-weight: 750; letter-spacing: .12em; }
+.profitability-filter > div > strong { color: #193858; font-size: 15px; }
+.profitability-filter form { display: flex; align-items: center; gap: 10px; }
+.profitability-filter form label { color: #52667e; font-size: 13px; font-weight: 650; }
+.profitability-filter form select { min-width: 120px; }
+.profitability-filter form button { padding: 0 18px; background: #193858; color: #fff; }
+.profitability-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.profitability-kpis article { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 20px; border: 1px solid #dce6f1; border-radius: 15px; background: #fff; box-shadow: 0 8px 26px #10243f08; }
+.profitability-kpis article span { color: #71839a; font-size: 13px; }
+.profitability-kpis article strong { color: #142b47; font-size: clamp(19px, 1.8vw, 26px); line-height: 1.25; }
+.profitability-kpis article small { color: #7a8ba1; font-size: 11px; line-height: 1.45; }
+.is-positive { color: #17805b !important; }
+.is-negative { color: #bc443a !important; }
+.profitability-card-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 14px; }
+.profitability-card-heading h3 { margin: 0; color: #142b47; font-size: 20px; }
+.period-pill { padding: 8px 11px; border-radius: 999px; background: #f0f4f9; color: #647991; font-size: 11px; font-weight: 700; }
+.profitability-chart { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 15px; height: 235px; padding: 14px 10px 0; border-bottom: 1px solid #e4ebf3; }
+.profitability-month { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: end; gap: 8px; color: #748198; font-size: 11px; }
+.profitability-bar-pair { display: flex; width: 100%; height: 185px; align-items: end; justify-content: center; gap: 6px; }
+.profit-bar { width: min(26px, 34%); min-height: 2px; border-radius: 7px 7px 2px 2px; }
+.profit-bar.income { background: linear-gradient(180deg, #43b987, #16845b); }
+.profit-bar.expense { background: linear-gradient(180deg, #f2bd61, #df8c28); }
+.profitability-legend { display: flex; justify-content: center; gap: 20px; margin-top: 13px; color: #71839a; font-size: 12px; }
+.profitability-legend span { display: flex; align-items: center; gap: 7px; }
+.profitability-legend i { width: 9px; height: 9px; border-radius: 50%; }
+.income-dot { background: #239d71; }
+.expense-dot { background: #e9a03a; }
+.profitability-caption, .profitability-empty, .profitability-footnote { color: #71839a; font-size: 13px; line-height: 1.6; }
+.profitability-table-wrap { width: 100%; overflow-x: auto; }
+.profitability-table-wrap table { width: 100%; min-width: 650px; border-collapse: collapse; }
+.profitability-table-wrap th, .profitability-table-wrap td { padding: 13px 11px; border-bottom: 1px solid #e6edf5; text-align: left; vertical-align: middle; }
+.profitability-table-wrap th { color: #71839a; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.profitability-table-wrap td { color: #263c56; font-size: 13px; }
+.profitability-table-wrap tr:last-child td { border-bottom: 0; }
+.allocation-note { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 16px; padding: 13px 15px; border-radius: 11px; background: #f2f6fa; color: #52667e; font-size: 12px; }
+.allocation-note strong { color: #193858; }
+.allocation-note small { grid-column: 1 / -1; color: #7a8ba1; }
+.profitability-notice { margin-bottom: 16px; padding: 12px 15px; border: 1px solid #f1d69d; border-radius: 10px; background: #fff8e9; color: #78551e; font-size: 13px; }
+.profitability-footnote { margin: 0 0 20px; padding: 0 5px; }
+@media (max-width: 1100px) { .profitability-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .profitability-filter { align-items: stretch; flex-direction: column; } .profitability-filter form { display: grid; grid-template-columns: auto 1fr; } .profitability-filter form label { align-self: center; } .profitability-filter form button { grid-column: 1 / -1; } .profitability-filter form select { width: 100%; } }
+@media (max-width: 520px) { .profitability-kpis { grid-template-columns: 1fr; } .profitability-card, .profitability-filter { padding: 17px; } .profitability-chart { gap: 6px; padding-right: 1px; padding-left: 1px; } .profitability-month { font-size: 9px; } .profitability-bar-pair { gap: 3px; } }

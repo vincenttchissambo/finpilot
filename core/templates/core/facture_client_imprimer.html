@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Facture {{ facture.number }} — {{ organisation.name }}</title>
+    <style>
+        :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #172b45; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 30px 16px; background: #eef2f7; }
+        .actions { width: min(850px, 100%); margin: 0 auto 14px; display: flex; justify-content: flex-end; gap: 10px; }
+        .actions a, .actions button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid #d3deea; border-radius: 9px; background: #fff; color: #183a5b; font: 700 14px Arial, sans-serif; text-decoration: none; cursor: pointer; }
+        .actions button { border-color: #183a5b; background: #183a5b; color: #fff; }
+        .sheet { width: min(850px, 100%); min-height: 1050px; margin: 0 auto; padding: 58px 64px; background: #fff; box-shadow: 0 12px 36px #19385818; }
+        .topline { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; padding-bottom: 28px; border-bottom: 3px solid #1d9a70; }
+        .brand { margin: 0; color: #193858; font-size: 26px; font-weight: 800; letter-spacing: .04em; }
+        .org-label { margin: 7px 0 0; color: #71839a; font-size: 13px; }
+        .invoice-title { margin: 0; color: #193858; font-size: 30px; text-align: right; }
+        .invoice-number { margin: 7px 0 0; color: #60758d; font-size: 14px; text-align: right; }
+        .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 38px 0; }
+        .eyebrow { margin: 0 0 10px; color: #74869b; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        .party-name { margin: 0 0 6px; font-size: 17px; font-weight: 750; }
+        .party-detail { margin: 4px 0; color: #60758d; font-size: 13px; }
+        .invoice-dates { display: flex; gap: 36px; margin-bottom: 28px; }
+        .invoice-dates p { margin: 0; color: #60758d; font-size: 13px; }
+        .invoice-dates strong { display: block; margin-top: 5px; color: #193858; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { padding: 12px 10px; border-top: 1px solid #dce5ef; border-bottom: 1px solid #dce5ef; color: #71839a; font-size: 11px; text-align: left; text-transform: uppercase; letter-spacing: .06em; }
+        td { padding: 18px 10px; border-bottom: 1px solid #e7edf4; font-size: 14px; }
+        th:last-child, td:last-child { text-align: right; }
+        .totals { width: min(360px, 100%); margin: 22px 0 0 auto; }
+        .total-row { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; color: #60758d; font-size: 14px; }
+        .total-row strong { color: #193858; }
+        .total-row.grand { margin-top: 5px; padding-top: 14px; border-top: 1px solid #dce5ef; color: #193858; font-size: 17px; font-weight: 800; }
+        .total-row.grand strong { font-size: 20px; }
+        .payment-history { margin-top: 42px; }
+        .payment-history h2 { margin: 0 0 12px; color: #193858; font-size: 16px; }
+        .payment-history td { padding: 10px; color: #60758d; font-size: 12px; }
+        .footer { margin-top: 70px; padding-top: 18px; border-top: 1px solid #e2e9f1; color: #8291a4; font-size: 11px; line-height: 1.6; text-align: center; }
+        @media (max-width: 600px) { body { padding: 12px 8px; } .sheet { min-height: 0; padding: 28px 20px; } .topline { flex-direction: column; } .invoice-title, .invoice-number { text-align: left; } .parties { gap: 16px; } .invoice-dates { gap: 18px; flex-wrap: wrap; } }
+        @media print { @page { size: A4; margin: 14mm; } body { padding: 0; background: #fff; } .actions { display: none !important; } .sheet { width: 100%; min-height: 0; margin: 0; padding: 0; box-shadow: none; } .footer { margin-top: 48px; } }
+    </style>
+</head>
+<body>
+    <nav class="actions" aria-label="Actions sur la facture">
+        <a href="{% url 'ventes' %}">Retour aux factures</a>
+        <button type="button" onclick="window.print()">Imprimer / enregistrer en PDF</button>
+    </nav>
+
+    <main class="sheet">
+        <header class="topline">
+            <div>
+                <p class="brand">FINPILOT</p>
+                <p class="org-label">{{ organisation.name }}</p>
+            </div>
+            <div>
+                <h1 class="invoice-title">FACTURE</h1>
+                <p class="invoice-number">N° {{ facture.number }}</p>
+            </div>
+        </header>
+
+        <section class="parties">
+            <div>
+                <p class="eyebrow">Facturé à</p>
+                <p class="party-name">{{ facture.customer.name }}</p>
+                {% if facture.customer.email %}<p class="party-detail">{{ facture.customer.email }}</p>{% endif %}
+                {% if facture.customer.phone %}<p class="party-detail">{{ facture.customer.phone }}</p>{% endif %}
+            </div>
+            <div>
+                <p class="eyebrow">Émetteur</p>
+                <p class="party-name">{{ organisation.name }}</p>
+                <p class="party-detail">Document généré depuis FINPILOT</p>
+            </div>
+        </section>
+
+        <section class="invoice-dates" aria-label="Dates de la facture">
+            <p>Date d’émission<strong>{{ facture.issued_at|date:"d/m/Y" }}</strong></p>
+            <p>Date d’échéance<strong>{{ facture.due_at|date:"d/m/Y" }}</strong></p>
+        </section>
+
+        <table>
+            <thead><tr><th>Description</th><th>Montant</th></tr></thead>
+            <tbody><tr><td>{{ facture.description }}</td><td>{{ facture.amount|floatformat:0 }} FCFA</td></tr></tbody>
+        </table>
+
+        <section class="totals" aria-label="Récapitulatif des montants">
+            <div class="total-row"><span>Total de la facture</span><strong>{{ facture.amount|floatformat:0 }} FCFA</strong></div>
+            <div class="total-row"><span>Total encaissé</span><strong>{{ total_encaisse|floatformat:0 }} FCFA</strong></div>
+            <div class="total-row grand"><span>Reste à payer</span><strong>{{ reste_a_encaisser|floatformat:0 }} FCFA</strong></div>
+        </section>
+
+        {% if paiements %}
+            <section class="payment-history">
+                <h2>Encaissements enregistrés</h2>
+                <table>
+                    <thead><tr><th>Date</th><th>Mode de paiement</th><th>Montant</th></tr></thead>
+                    <tbody>{% for paiement in paiements %}<tr>
+                        <td>{{ paiement.paid_at|date:"d/m/Y" }}</td>
+                        <td>{{ paiement.get_mode_paiement_display }}</td>
+                        <td>{{ paiement.amount|floatformat:0 }} FCFA</td>
+                    </tr>{% endfor %}</tbody>
+                </table>
+            </section>
+        {% endif %}
+
+        <footer class="footer">
+            {{ organisation.name }} · Facture {{ facture.number }}<br>
+            Utilise la fonction d’impression du navigateur pour enregistrer cette fiche au format PDF.
+        </footer>
+    </main>
+</body>
+</html>

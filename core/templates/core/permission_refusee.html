@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accès limité — FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <link rel="stylesheet" href="{% static 'core/settings.css' %}">
+</head>
+<body>
+    <main class="content permission-page">
+        <section class="settings-card permission-card">
+            <span class="status-badge status-expired">Accès limité</span>
+            <h1>Cette action n’est pas autorisée</h1>
+            <p class="settings-help">
+                {{ message|default:"Ton rôle dans cet espace permet de consulter les informations, mais pas de les modifier." }}
+            </p>
+            <div class="permission-actions">
+                {% if changer_de_compte %}
+                    <form method="post" action="{% url 'changer_compte_invitation' invitation.token %}">
+                        {% csrf_token %}
+                        <button class="permission-link" type="submit">Changer de compte et continuer</button>
+                    </form>
+                {% else %}
+                <a class="permission-link" href="{% url 'accueil' %}">Retour au tableau de bord</a>
+                <a class="permission-secondary" href="{% url 'parametres_organisation' %}">Voir les paramètres</a>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

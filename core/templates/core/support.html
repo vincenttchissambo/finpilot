@@ -1,0 +1,68 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aide et support — FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/support.css' %}?v=3">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='support' %}
+    <main class="content support-content">
+        <header>
+            <div>
+                <p class="eyebrow">ESPACE ENTREPRISE · {{ organisation.name }}</p>
+                <h2>Aide et support</h2>
+                <p class="muted">Pose une question ou signale un problème, puis poursuis l’échange directement dans ta demande.</p>
+            </div>
+        </header>
+
+        {% if messages %}<div class="support-messages" aria-live="polite">{% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+
+        <section class="panel support-form-panel">
+            <p class="eyebrow">CONTACTER L’ASSISTANCE</p>
+            <h3>Comment pouvons-nous t’aider ?</h3>
+            <form method="post" class="support-form">
+                {% csrf_token %}<input type="hidden" name="action" value="nouvelle_demande">
+                {{ form.as_p }}
+                <button type="submit">Envoyer ma demande</button>
+            </form>
+        </section>
+
+        <section class="panel support-history">
+            <div class="panel-heading"><div><p class="eyebrow">SUIVI</p><h3>Mes demandes</h3></div></div>
+            {% for ticket in tickets %}
+                <article class="support-ticket" id="demande-{{ ticket.id }}">
+                    <div class="support-ticket-heading">
+                        <div><span>{{ ticket.get_category_display }}</span><h4>{{ ticket.subject }}</h4></div>
+                        <span class="support-status status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+                    </div>
+                    <div class="support-conversation" aria-label="Conversation de la demande {{ ticket.subject }}">
+                        {% for message in ticket.messages.all %}
+                            <div class="support-message {% if message.sender == 'support' %}from-support{% else %}from-user{% endif %}">
+                                <strong>{% if message.sender == 'support' %}Assistance FINPILOT{% else %}Toi{% endif %}</strong>
+                                <p>{{ message.body|linebreaksbr }}</p>
+                                <small>{{ message.created_at|date:"d/m/Y à H:i" }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if ticket.status != 'resolved' %}
+                        <form method="post" class="support-reply-form">
+                            {% csrf_token %}<input type="hidden" name="action" value="repondre_demande"><input type="hidden" name="ticket_id" value="{{ ticket.id }}">
+                            {{ reply_form.message }}
+                            {% if reply_form.message.errors %}<div class="support-form-error">{{ reply_form.message.errors }}</div>{% endif %}
+                            <button type="submit">Envoyer le message</button>
+                        </form>
+                    {% else %}<p class="support-resolved-note">Cette demande est marquée comme résolue.</p>{% endif %}
+                    <small>Envoyée le {{ ticket.created_at|date:"d/m/Y à H:i" }}{% if ticket.updated_at != ticket.created_at %} · mise à jour le {{ ticket.updated_at|date:"d/m/Y à H:i" }}{% endif %}</small>
+                </article>
+            {% empty %}
+                <p class="muted">Tu n’as pas encore envoyé de demande d’assistance.</p>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>

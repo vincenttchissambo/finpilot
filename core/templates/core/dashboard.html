@@ -1,0 +1,471 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FINPILOT — Tableau de bord</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=12">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='dashboard' %}
+
+    <main class="content dashboard-content">
+        <header class="dashboard-header">
+            <div>
+                <p class="eyebrow">ESPACE ENTREPRISE · {{ organisation.name }}</p>
+                <h2>Tableau de bord</h2>
+                <p class="muted">
+                    Synthèse financière pour {{ mois_courant }}.
+                </p>
+            </div>
+
+            <div class="dashboard-actions">
+                <a class="dashboard-link secondary-link"
+                   href="{% url 'transactions' %}">
+                    Voir les transactions
+                </a>
+                <a class="dashboard-link primary-link"
+                   href="{% url 'import_csv' %}">
+                    Importer un CSV
+                </a>
+            </div>
+        </header>
+
+        <section class="panel dashboard-period-filter" aria-label="Filtrer la synthèse financière par mois">
+            <div class="dashboard-period-heading">
+                <p class="eyebrow">PÉRIODE FINANCIÈRE</p>
+                <strong>Choisis le mois à analyser</strong>
+            </div>
+            <form method="get" class="dashboard-period-form">
+                <label for="dashboard-month">Mois</label>
+                <select id="dashboard-month" name="month">
+                    {% for numero, libelle in mois_options %}
+                        <option value="{{ numero }}" {% if numero == mois_selectionne %}selected{% endif %}>{{ libelle }}</option>
+                    {% endfor %}
+                </select>
+                <label for="dashboard-year">Année</label>
+                <select id="dashboard-year" name="year">
+                    {% for option_annee in annees_options %}
+                        <option value="{{ option_annee }}" {% if option_annee == annee_selectionnee %}selected{% endif %}>{{ option_annee }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Afficher</button>
+            </form>
+        </section>
+        {% if periode_invalide %}<p class="dashboard-period-error" role="alert">La période choisie n’est pas valide. La période actuelle a été rétablie.</p>{% endif %}
+
+        {% if afficher_parcours_demarrage %}
+            <section class="panel onboarding-panel" aria-labelledby="onboarding-title">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">BIENVENUE DANS FINPILOT</p>
+                        <h3 id="onboarding-title">Prépare ton espace financier</h3>
+                        <p class="muted">{{ etapes_demarrage_terminees }} étape(s) sur 2 terminée(s). Tu pourras revenir à ces réglages à tout moment.</p>
+                    </div>
+                </div>
+                <div class="onboarding-steps">
+                    <article class="onboarding-step {% if a_enregistre_transaction %}is-complete{% endif %}">
+                        <span class="onboarding-step-icon">{% if a_enregistre_transaction %}✓{% else %}1{% endif %}</span>
+                        <div>
+                            <strong>Ajoute ta première transaction</strong>
+                            <p>Enregistre une opération ou importe ton historique CSV.</p>
+                            {% if not a_enregistre_transaction %}<a href="{% url 'transactions' %}">Saisir une transaction →</a>{% else %}<span class="onboarding-complete-label">Terminé</span>{% endif %}
+                        </div>
+                    </article>
+                    <article class="onboarding-step {% if a_cree_budget %}is-complete{% endif %}">
+                        <span class="onboarding-step-icon">{% if a_cree_budget %}✓{% else %}2{% endif %}</span>
+                        <div>
+                            <strong>Crée ton premier budget</strong>
+                            <p>Fixe un plafond mensuel et suis les dépenses par catégorie.</p>
+                            {% if not a_cree_budget %}<a href="{% url 'budgets' %}">Créer un budget →</a>{% else %}<span class="onboarding-complete-label">Terminé</span>{% endif %}
+                        </div>
+                    </article>
+                    <article class="onboarding-step {% if a_configure_solde %}is-complete{% endif %}">
+                        <span class="onboarding-step-icon">{% if a_configure_solde %}✓{% else %}3{% endif %}</span>
+                        <div>
+                            <strong>Renseigne le solde de départ <small>(facultatif)</small></strong>
+                            <p>Ajoute le solde de ton compte à une date connue pour améliorer les prévisions.</p>
+                            {% if not a_configure_solde %}<a href="{% url 'parametres_organisation' %}#solde-reference">Configurer le solde →</a>{% else %}<span class="onboarding-complete-label">Terminé</span>{% endif %}
+                        </div>
+                    </article>
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="dashboard-metrics">
+            <article class="metric-card revenue-card">
+                <span class="metric-icon">↗</span>
+                <p class="metric-label">Recettes du mois</p>
+                <strong class="metric-value">
+                    {{ recettes|floatformat:0 }} FCFA
+                </strong>
+                <span class="metric-note">Chiffre d’affaires enregistré</span>
+            </article>
+
+            <article class="metric-card expense-card">
+                <span class="metric-icon">↘</span>
+                <p class="metric-label">Dépenses du mois</p>
+                <strong class="metric-value">
+                    {{ depenses|floatformat:0 }} FCFA
+                </strong>
+                <span class="metric-note">Dépenses enregistrées</span>
+            </article>
+
+            <article class="metric-card result-card">
+                <span class="metric-icon">∑</span>
+                <p class="metric-label">Résultat net</p>
+                <strong class="metric-value">
+                    {{ resultat|floatformat:0 }} FCFA
+                </strong>
+                <span class="metric-note">
+                    Marge : {{ marge|floatformat:1 }} %
+                </span>
+            </article>
+
+            <article class="metric-card alert-card">
+                <span class="metric-icon">!</span>
+                <p class="metric-label">Alertes SmartAudit</p>
+                <strong class="metric-value">{{ alertes_actives }}</strong>
+                <a class="metric-note alert-link" href="{% url 'audit_ai' %}">
+                    Consulter les alertes
+                </a>
+            </article>
+        </section>
+
+        <section class="dashboard-panels">
+            <article class="panel trend-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">ÉVOLUTION</p>
+                        <h3>Recettes et dépenses</h3>
+                    </div>
+                    <span class="panel-period">6 mois jusqu’à {{ mois_courant }}</span>
+                </div>
+
+                <div class="chart-legend">
+                    <span><i class="legend-dot revenue-dot"></i>Recettes</span>
+                    <span><i class="legend-dot expense-dot"></i>Dépenses</span>
+                </div>
+
+                <div class="bar-chart">
+                    {% for mois in mois_a_afficher %}
+                        <a
+                            class="bar-group"
+                            href="{% url 'rapports' %}?month={{ mois.numero }}&amp;year={{ mois.annee }}"
+                            aria-label="Ouvrir le rapport de {{ mois.label }} {{ mois.annee }}"
+                            title="Ouvrir le rapport de {{ mois.label }} {{ mois.annee }}"
+                        >
+                            <div class="bar-pair">
+                                <div
+                                    class="chart-bar revenue-bar"
+                                    style="height: {{ mois.recettes_pct }}%;"
+                                    title="Recettes : {{ mois.recettes|floatformat:0 }} FCFA"
+                                ></div>
+                                <div
+                                    class="chart-bar expense-bar"
+                                    style="height: {{ mois.depenses_pct }}%;"
+                                    title="Dépenses : {{ mois.depenses|floatformat:0 }} FCFA"
+                                ></div>
+                            </div>
+                            <span class="bar-label">{{ mois.label }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="panel insight-panel">
+                <p class="eyebrow">À SUIVRE</p>
+                <h3>Contrôle financier</h3>
+
+                {% if alertes_actives %}
+                    <div class="insight-status has-alerts">
+                        <span class="insight-status-dot"></span>
+                        {{ alertes_actives }} alerte(s) à examiner
+                    </div>
+                    <p class="muted">
+                        Consulte SmartAudit pour examiner les opérations signalées.
+                    </p>
+                {% else %}
+                    <div class="insight-status no-alerts">
+                        <span class="insight-status-dot"></span>
+                        Aucune alerte active
+                    </div>
+                    <p class="muted">
+                        Les alertes apparaîtront ici lorsqu’une règle signalera
+                        une opération.
+                    </p>
+                {% endif %}
+
+                <a class="insight-link" href="{% url 'audit_ai' %}">
+                    Ouvrir SmartAudit →
+                </a>
+            </article>
+        </section>
+
+        <section class="panel dashboard-budget-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">BUDGETS · {{ mois_courant }}</p>
+                    <h3>Suivi des dépenses budgétées</h3>
+                </div>
+                <a class="insight-link" href="{% url 'budgets' %}">Voir les budgets →</a>
+            </div>
+            {% if budgets_du_mois %}
+                <div class="dashboard-budget-summary">
+                    <div><span>Budget prévu</span><strong>{{ budget_total|floatformat:0 }} FCFA</strong></div>
+                    <div><span>Dépensé sur les catégories budgétées</span><strong>{{ depenses_budgetees|floatformat:0 }} FCFA</strong></div>
+                    <div><span>{% if budget_restant < 0 %}Dépassement{% else %}Reste disponible{% endif %}</span><strong class="{% if budget_restant < 0 %}is-over{% endif %}">{{ budget_restant|floatformat:0 }} FCFA</strong></div>
+                    {% if budget_projection_active %}<div><span>Projection fin de mois</span><strong class="{% if projection_depenses_budgetees > budget_total %}is-over{% endif %}">{{ projection_depenses_budgetees|floatformat:0 }} FCFA</strong></div>{% endif %}
+                </div>
+                <div class="dashboard-budget-progress {% if budget_taux >= 100 %}is-over{% endif %}" role="progressbar" aria-label="Consommation du budget" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ budget_taux_affiche }}">
+                    <span style="width: {{ budget_taux_affiche }}%;"></span>
+                </div>
+                <p class="dashboard-budget-note">{{ budget_taux }} % du budget consommé</p>
+                <div class="dashboard-budget-categories">
+                    {% for ligne in lignes_budget %}
+                        <article class="dashboard-budget-category">
+                            <div class="dashboard-budget-category-heading">
+                                <strong>{{ ligne.categorie }}</strong>
+                                <span>{{ ligne.depense|floatformat:0 }} / {{ ligne.prevu|floatformat:0 }} FCFA</span>
+                            </div>
+                            <div class="dashboard-budget-progress {% if ligne.depasse %}is-over{% endif %}" role="progressbar" aria-label="{{ ligne.categorie }} : {{ ligne.taux }} pour cent consommé" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ ligne.taux_affiche }}">
+                                <span style="width: {{ ligne.taux_affiche }}%;"></span>
+                            </div>
+                            <small class="dashboard-budget-category-remaining {% if ligne.depasse %}is-over{% endif %}">
+                                {% if ligne.depasse %}Dépassé de {{ ligne.depassement|floatformat:0 }} FCFA{% else %}{{ ligne.reste|floatformat:0 }} FCFA restants{% endif %}
+                                · {{ ligne.taux }} %
+                            </small>
+                            {% if budget_projection_active %}<small class="dashboard-budget-projection {% if ligne.projection_depasse %}is-over{% endif %}">Projection : {{ ligne.projection|floatformat:0 }} FCFA{% if ligne.projection_depasse %} · dépassement probable{% endif %}</small>{% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted">Aucun budget n’est défini pour ce mois.</p>
+                <a class="insight-link" href="{% url 'budgets' %}">Créer un budget mensuel →</a>
+            {% endif %}
+        </section>
+
+        <section class="panel dashboard-objectives-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">OBJECTIFS · {{ mois_courant }}</p>
+                    <h3>Cap sur la performance</h3>
+                </div>
+                <a class="insight-link" href="{% url 'rapports' %}?month={{ mois_selectionne }}&amp;year={{ annee_selectionnee }}#objectifs-mensuels">Gérer les objectifs →</a>
+            </div>
+            {% if objectifs_dashboard %}
+                <div class="dashboard-objectives-grid">
+                    {% for ligne in objectifs_dashboard %}
+                        <article class="dashboard-objective {% if ligne.atteint %}is-achieved{% elif ligne.limite %}is-over{% endif %}">
+                            <div class="dashboard-objective-heading"><strong>{{ ligne.libelle }}</strong><span>{{ ligne.etat }}</span></div>
+                            <p><b>{{ ligne.reel|floatformat:0 }} FCFA</b> <span>sur {{ ligne.cible|floatformat:0 }} FCFA</span></p>
+                            <div class="dashboard-objective-progress {% if ligne.limite and not ligne.atteint %}is-over{% endif %}" role="progressbar" aria-valuenow="{{ ligne.barre }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ ligne.barre }}%;"></span></div>
+                            <small>{% if ligne.limite %}{{ ligne.taux }} % du plafond consommé{% else %}{{ ligne.taux }} % de l’objectif atteint{% endif %}</small>
+                            {% if ligne.en_cours %}
+                                <small class="objective-pace-note">
+                                    {% if ligne.limite %}
+                                        {% if ligne.jours_restants %}Marge restante : {{ ligne.restant|floatformat:0 }} FCFA · environ {{ ligne.par_jour|floatformat:0 }} FCFA/jour autorisés{% else %}Dernier jour de la période · repère quotidien terminé{% endif %}
+                                    {% else %}
+                                        {% if ligne.jours_restants %}À atteindre : {{ ligne.restant|floatformat:0 }} FCFA · environ {{ ligne.par_jour|floatformat:0 }} FCFA/jour{% else %}Dernier jour de la période · repère quotidien terminé{% endif %}
+                                    {% endif %}
+                                    <span>Projection à rythme constant : {{ ligne.projection|floatformat:0 }} FCFA</span>
+                                </small>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted dashboard-objectives-empty">Aucun objectif défini pour cette période. Fixe des repères pour suivre la progression de l’activité.</p>
+                <a class="insight-link" href="{% url 'rapports' %}?month={{ mois_selectionne }}&amp;year={{ annee_selectionnee }}#objectifs-mensuels">Définir les objectifs du mois →</a>
+            {% endif %}
+        </section>
+
+        <section class="panel upcoming-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">ÉCHÉANCES · 30 JOURS</p>
+                    <h3>Prochaines opérations récurrentes</h3>
+                </div>
+                <a class="insight-link" href="{% url 'transactions_recurrentes' %}">
+                    Gérer les règles →
+                </a>
+            </div>
+
+            {% if prochaines_echeances %}
+                <div class="upcoming-list">
+                    {% for echeance in prochaines_echeances %}
+                        <article class="upcoming-row">
+                            <div class="upcoming-date {% if echeance.jours_restants < 0 %}is-overdue{% endif %}">
+                                <strong>{{ echeance.prochaine_date|date:"d/m" }}</strong>
+                            </div>
+                            <div class="upcoming-description">
+                                <strong>{{ echeance.description }}</strong>
+                                <span>{{ echeance.categorie }} · {{ echeance.get_type_display }}</span>
+                            </div>
+                            <strong class="upcoming-amount {% if echeance.type == 'RECETTE' %}is-income{% endif %}">
+                                {{ echeance.montant|floatformat:0 }} FCFA
+                            </strong>
+                            <span class="upcoming-status {% if echeance.jours_restants < 0 %}is-overdue{% endif %}">
+                                {% if echeance.jours_restants < 0 %}En retard{% elif echeance.jours_restants == 0 %}Aujourd’hui{% else %}Dans {{ echeance.jours_restants }} jour{{ echeance.jours_restants|pluralize }}{% endif %}
+                            </span>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="upcoming-empty">
+                    <p class="muted">Aucune opération récurrente n’est attendue dans les 30 prochains jours.</p>
+                    <a class="insight-link" href="{% url 'transactions_recurrentes' %}#form-regle">Ajouter une règle mensuelle →</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="panel invoice-due-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">ÉCHÉANCES · 7 JOURS</p>
+                    <h3>Factures à encaisser ou à régler</h3>
+                </div>
+                <span class="invoice-due-window">Jusqu’au {{ date_limite_factures|date:"d/m/Y" }}</span>
+            </div>
+            <div class="invoice-due-totals">
+                <div><span>À encaisser des clients</span><strong>{{ total_clients_a_encaisser|floatformat:0 }} FCFA</strong></div>
+                <div><span>À régler aux fournisseurs</span><strong>{{ total_fournisseurs_a_regler|floatformat:0 }} FCFA</strong></div>
+            </div>
+            {% if echeances_factures %}
+                <div class="invoice-due-list">
+                    {% for echeance in echeances_factures %}
+                        <article class="invoice-due-row">
+                            <div class="invoice-due-main">
+                                <strong>{{ echeance.nom }}</strong>
+                                <span>Facture {{ echeance.numero }}</span>
+                            </div>
+                            <span class="invoice-due-type {% if echeance.sens == 'client' %}is-client{% else %}is-supplier{% endif %}">{% if echeance.sens == 'client' %}À encaisser{% else %}À régler{% endif %}</span>
+                            <span class="invoice-due-date">{% if echeance.jours == 0 %}Aujourd’hui{% elif echeance.jours == 1 %}Demain{% else %}Dans {{ echeance.jours }} jours{% endif %} · {{ echeance.date|date:"d/m" }}</span>
+                            <strong class="invoice-due-amount">{{ echeance.montant|floatformat:0 }} FCFA</strong>
+                            <a href="{{ echeance.url }}">Ouvrir →</a>
+                        </article>
+                    {% endfor %}
+                </div>
+                {% if nombre_echeances_factures > echeances_factures|length %}<p class="overdue-invoices-more">Les 12 échéances les plus proches sont affichées.</p>{% endif %}
+            {% else %}
+                <p class="muted overdue-invoices-empty">Aucune facture client ou fournisseur n’arrive à échéance dans les 7 prochains jours.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel overdue-invoices-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">À ENCAISSER</p>
+                    <h3>Factures clients en retard</h3>
+                    {% if nombre_factures_en_retard %}<p class="overdue-invoices-count">{{ nombre_factures_en_retard }} facture{{ nombre_factures_en_retard|pluralize }} avec un solde dû</p>{% endif %}
+                </div>
+                <div class="overdue-invoices-total {% if factures_en_retard %}has-overdue{% endif %}">
+                    <span>Reste à encaisser</span>
+                    <strong>{{ total_factures_en_retard|floatformat:0 }} FCFA</strong>
+                </div>
+            </div>
+            {% if factures_en_retard %}
+                <div class="overdue-invoices-list">
+                    {% for facture in factures_en_retard %}
+                        <article class="overdue-invoice-row">
+                            <div class="overdue-invoice-main">
+                                <strong>{{ facture.customer.name }}</strong>
+                                <span>Facture {{ facture.number }} · échéance {{ facture.due_at|date:"d/m/Y" }}</span>
+                            </div>
+                            <span class="overdue-invoice-age">{{ facture.jours_retard }} jour{{ facture.jours_retard|pluralize }} de retard</span>
+                            <strong class="overdue-invoice-balance">{{ facture.solde_a_encaisser|floatformat:0 }} FCFA</strong>
+                        </article>
+                    {% endfor %}
+                </div>
+                {% if nombre_factures_en_retard > factures_en_retard|length %}<p class="overdue-invoices-more">Les 8 échéances les plus anciennes sont affichées.</p>{% endif %}
+                <a class="insight-link overdue-invoice-link" href="{% url 'ventes' %}">Voir les factures et enregistrer une relance →</a>
+            {% else %}
+                <p class="muted overdue-invoices-empty">Aucune facture client en retard. Les échéances dépassées avec un solde restant apparaîtront ici.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel overdue-invoices-panel supplier-overdue-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">À RÉGLER</p>
+                    <h3>Factures fournisseurs en retard</h3>
+                    {% if nombre_factures_fournisseurs_retard %}<p class="overdue-invoices-count">{{ nombre_factures_fournisseurs_retard }} facture{{ nombre_factures_fournisseurs_retard|pluralize }} avec un solde à payer</p>{% endif %}
+                </div>
+                <div class="overdue-invoices-total {% if factures_fournisseurs_en_retard %}has-overdue{% endif %}">
+                    <span>Reste à payer</span>
+                    <strong>{{ total_factures_fournisseurs_retard|floatformat:0 }} FCFA</strong>
+                </div>
+            </div>
+            {% if factures_fournisseurs_en_retard %}
+                <div class="overdue-invoices-list">
+                    {% for facture in factures_fournisseurs_en_retard %}
+                        <article class="overdue-invoice-row">
+                            <div class="overdue-invoice-main">
+                                <strong>{{ facture.supplier.name }}</strong>
+                                <span>Facture {{ facture.number }} · échéance {{ facture.due_at|date:"d/m/Y" }}</span>
+                            </div>
+                            <span class="overdue-invoice-age">{{ facture.jours_retard }} jour{{ facture.jours_retard|pluralize }} de retard</span>
+                            <strong class="overdue-invoice-balance">{{ facture.solde_a_payer|floatformat:0 }} FCFA</strong>
+                        </article>
+                    {% endfor %}
+                </div>
+                {% if nombre_factures_fournisseurs_retard > factures_fournisseurs_en_retard|length %}<p class="overdue-invoices-more">Les 8 échéances les plus anciennes sont affichées.</p>{% endif %}
+                <a class="insight-link overdue-invoice-link" href="{% url 'fournisseurs' %}">Voir les factures et enregistrer un règlement →</a>
+            {% else %}
+                <p class="muted overdue-invoices-empty">Aucune facture fournisseur en retard. Les échéances dépassées avec un solde restant apparaîtront ici.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel activity-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">ACTIVITÉ</p>
+                    <h3>Transactions de {{ mois_courant }}</h3>
+                </div>
+                <a class="insight-link" href="{% url 'transactions' %}">
+                    Tout voir →
+                </a>
+            </div>
+
+            {% if transactions_recentes %}
+                <div class="activity-table-wrap">
+                    <table class="activity-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Opération</th>
+                                <th>Catégorie</th>
+                                <th>Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions_recentes %}
+                                <tr>
+                                    <td>{{ transaction.date|date:"d/m/Y" }}</td>
+                                    <td>
+                                        <span class="transaction-type">
+                                            {{ transaction.get_type_display }}
+                                        </span>
+                                        {{ transaction.description }}
+                                    </td>
+                                    <td>{{ transaction.categorie }}</td>
+                                    <td class="activity-amount">
+                                        {{ transaction.montant|floatformat:0 }} FCFA
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted activity-empty">
+                    Aucune transaction n’a encore été enregistrée.
+                </p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

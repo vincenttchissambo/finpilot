@@ -1,0 +1,46 @@
+.reconciliation-content { max-width: 1700px; }
+.reconciliation-card { min-width: 0; margin-bottom: 18px; padding: 22px; border: 1px solid #dce6f1; border-radius: 16px; background: #fff; box-shadow: 0 8px 26px #10243f08; }
+.upload-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); align-items: center; gap: 28px; }
+.reconciliation-card .eyebrow { margin: 0 0 6px; color: #7186a0; font-size: 11px; font-weight: 750; letter-spacing: .12em; }
+.reconciliation-card h3 { margin: 0 0 10px; color: #142b47; font-size: 20px; }
+.reconciliation-card .muted, .reconciliation-notice { color: #71839a; font-size: 13px; line-height: 1.6; }
+.upload-card form { display: grid; gap: 12px; }
+.upload-card form p { display: grid; gap: 7px; margin: 0; }
+.upload-card label { color: #435a73; font-size: 13px; font-weight: 650; }
+.upload-card form button { justify-self: start; padding: 0 17px; background: #193858; color: #fff; }
+.reconciliation-alert, .reconciliation-notice { margin-bottom: 18px; padding: 14px 17px; border: 1px solid #f0cbc6; border-radius: 12px; background: #fff3f1; color: #a23830; }
+.reconciliation-alert p { margin: 3px 0; }
+.statement-list-card { padding-bottom: 18px; }
+.statement-list { display: flex; flex-wrap: wrap; gap: 9px; }
+.statement-chip { display: flex; flex-direction: column; gap: 4px; max-width: 310px; padding: 10px 13px; border: 1px solid #dce6f1; border-radius: 10px; color: #263c56; text-decoration: none; }
+.statement-chip strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.statement-chip span { color: #7a8ba1; font-size: 11px; }
+.statement-chip.is-selected { border-color: #2d8d70; background: #edf8f3; }
+.reconciliation-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.reconciliation-summary article { display: flex; flex-direction: column; gap: 7px; padding: 16px 18px; border: 1px solid #dce6f1; border-radius: 13px; background: #fff; }
+.reconciliation-summary span { color: #71839a; font-size: 12px; font-weight: 650; }
+.reconciliation-summary strong { color: #142b47; font-size: 23px; }
+.reconciliation-table-card { padding-bottom: 14px; }
+.reconciliation-table-wrap { overflow-x: auto; }
+.reconciliation-table-wrap table { width: 100%; min-width: 1050px; border-collapse: collapse; }
+.reconciliation-table-wrap th, .reconciliation-table-wrap td { padding: 13px 10px; border-bottom: 1px solid #e6edf5; text-align: left; vertical-align: middle; }
+.reconciliation-table-wrap th { color: #71839a; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.reconciliation-table-wrap td { color: #263c56; font-size: 12px; line-height: 1.5; }
+.reconciliation-table-wrap tr:last-child td { border-bottom: 0; }
+.reconciliation-secondary { color: #7a8ba1; font-size: 11px; }
+.amount-in { color: #16845b !important; font-weight: 750; white-space: nowrap; }
+.amount-out { color: #b65037 !important; font-weight: 750; white-space: nowrap; }
+.reconciliation-status { display: inline-block; padding: 5px 8px; border-radius: 999px; font-size: 10px; font-weight: 750; white-space: nowrap; }
+.reconciliation-status.is-matched { background: #e8f6ef; color: #16764e; }
+.reconciliation-status.is-ignored { background: #eef2f6; color: #65758a; }
+.reconciliation-status.is-pending { background: #fff5df; color: #956115; }
+.match-form { display: grid; grid-template-columns: minmax(180px, 1fr) auto; align-items: center; gap: 7px; min-width: 280px; }
+.match-form select { min-width: 0; }
+.match-form button { padding: 0 11px; background: #193858; color: #fff; font-size: 12px !important; }
+.inline-action { display: inline-block; margin-left: 5px; }
+.quiet-button { min-height: 29px !important; padding: 3px 8px; border: 1px solid #dce6f1; background: #fff; color: #52667e; font-size: 10px !important; }
+.reconciliation-pagination { display: flex; justify-content: center; align-items: center; gap: 15px; padding-top: 14px; color: #71839a; font-size: 12px; }
+.reconciliation-pagination a { color: #245a89; font-weight: 700; text-decoration: none; }
+.empty-state { text-align: center; padding: 42px 24px; }
+@media (max-width: 900px) { .upload-card { grid-template-columns: 1fr; gap: 16px; } }
+@media (max-width: 700px) { .reconciliation-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .reconciliation-card { padding: 17px; } }

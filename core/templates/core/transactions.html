@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FINPILOT — Transactions</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/transactions.css' %}">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+</head>
+<body>
+    {% include 'core/_app_sidebar.html' with active_menu='transactions' %}
+
+    <main class="content">
+        <header>
+            <div>
+                <p class="eyebrow">ESPACE ENTREPRISE</p>
+                <h2>Transactions</h2>
+                <p class="muted">Enregistre et consulte les opérations financières.</p>
+            </div>
+            {% if peut_modifier %}
+                <a class="transactions-export" href="{% url 'transactions_recurrentes' %}">Gérer les récurrences</a>
+            {% endif %}
+        </header>
+
+        {% if peut_modifier %}
+            <section class="panel">
+                <h3>Ajouter une transaction</h3>
+
+                <form method="post" class="transaction-form" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <datalist id="transaction-categories">
+                        {% for categorie in categories_suggerees %}<option value="{{ categorie }}">{% endfor %}
+                    </datalist>
+                    <p class="muted">Les catégories déjà utilisées sont proposées pendant la saisie. Tu peux aussi en créer une nouvelle.</p>
+                    <button type="submit">Enregistrer</button>
+                </form>
+            </section>
+        {% else %}
+            <section class="panel"><p class="muted">Ton rôle permet de consulter les transactions sans les modifier.</p></section>
+        {% endif %}
+
+        <section class="panel">
+            <div class="transactions-list-heading">
+                <div>
+                    <h3>Historique des transactions</h3>
+                    <p class="muted">{{ nombre_transactions }} {% if nombre_transactions == 1 %}opération affichée{% else %}opérations affichées{% endif %}</p>
+                </div>
+                <a class="transactions-export" href="{{ export_url }}">Exporter en CSV</a>
+            </div>
+
+            <form method="get" class="transaction-filters">
+                <div class="transaction-filter-field search-filter">
+                    <label for="transaction-search">Recherche</label>
+                    <input id="transaction-search" type="search" name="q" value="{{ recherche }}" placeholder="Description ou catégorie">
+                </div>
+                <div class="transaction-filter-field">
+                    <label for="transaction-type">Type</label>
+                    <select id="transaction-type" name="type">
+                        <option value="">Tous les types</option>
+                        <option value="RECETTE" {% if type_filtre == "RECETTE" %}selected{% endif %}>Recette</option>
+                        <option value="DEPENSE" {% if type_filtre == "DEPENSE" %}selected{% endif %}>Dépense</option>
+                    </select>
+                </div>
+                <div class="transaction-filter-field">
+                    <label for="transaction-payment">Mode de paiement</label>
+                    <select id="transaction-payment" name="mode_paiement">
+                        <option value="">Tous les modes</option>
+                        {% for value, label in modes_paiement %}
+                            <option value="{{ value }}" {% if mode_paiement_filtre == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="transaction-filter-field category-filter">
+                    <label for="transaction-category">Catégorie</label>
+                    <select id="transaction-category" name="categorie">
+                        <option value="">Toutes les catégories</option>
+                        {% for categorie in categories %}
+                            <option value="{{ categorie }}" {% if categorie_filtre == categorie %}selected{% endif %}>{{ categorie }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="transaction-filter-field date-filter">
+                    <label for="transaction-date-start">Du</label>
+                    <input id="transaction-date-start" type="date" name="date_debut" value="{{ date_debut }}">
+                </div>
+                <div class="transaction-filter-field date-filter">
+                    <label for="transaction-date-end">Au</label>
+                    <input id="transaction-date-end" type="date" name="date_fin" value="{{ date_fin }}">
+                </div>
+                <div class="transaction-filter-actions">
+                    <button type="submit">Filtrer</button>
+                    <a href="{% url 'transactions' %}">Réinitialiser</a>
+                </div>
+            </form>
+
+            {% if filtre_periode_invalide %}
+                <p class="transaction-filter-error" role="alert">Les dates saisies ne sont pas valides ou la date de début est après la date de fin.</p>
+            {% endif %}
+
+            <section class="transaction-totals" aria-label="Totaux des transactions affichées">
+                <article>
+                    <span>Recettes filtrées</span>
+                    <strong>{{ total_recettes_filtrees|floatformat:0 }} FCFA</strong>
+                </article>
+                <article>
+                    <span>Dépenses filtrées</span>
+                    <strong>{{ total_depenses_filtrees|floatformat:0 }} FCFA</strong>
+                </article>
+                <article>
+                    <span>Solde net filtré</span>
+                    <strong>{{ resultat_filtre|floatformat:0 }} FCFA</strong>
+                </article>
+            </section>
+
+            {% if transactions %}
+                <div class="transactions-table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Mode de paiement</th>
+                            <th>Description</th>
+                            <th>Catégorie</th>
+                            <th>Montant</th>
+                            <th>Justificatif</th>
+                            {% if peut_modifier %}<th>Actions</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td>{{ transaction.date|date:"d/m/Y" }}</td>
+                                <td>{{ transaction.get_type_display }}</td>
+                                <td>{{ transaction.get_mode_paiement_display }}</td>
+                                <td>{{ transaction.description }}</td>
+                                <td>{{ transaction.categorie }}</td>
+                                <td>{{ transaction.montant|floatformat:0 }} FCFA</td>
+                                <td>
+                                    {% if transaction.justificatif %}
+                                        <a class="transaction-receipt-link" href="{% url 'telecharger_justificatif' transaction.id %}">Télécharger</a>
+                                    {% else %}—{% endif %}
+                                </td>
+                                {% if peut_modifier %}
+                                    <td class="transaction-actions">
+                                        {% if transaction.invoice_payment %}
+                                            <a href="{% url 'ventes' %}">Géré depuis les clients et factures</a>
+                                        {% elif transaction.supplier_payment %}
+                                            <a href="{% url 'fournisseurs' %}">Géré depuis les fournisseurs</a>
+                                        {% elif transaction.reconciled_statement_line %}
+                                            <a href="{% url 'rapprochement' %}?releve={{ transaction.reconciled_statement_line.statement_id }}">Rapprochée avec un relevé</a>
+                                        {% else %}
+                                            <a href="{% url 'modifier_transaction' transaction.id %}">Modifier</a>
+                                            <a class="transaction-delete-link" href="{% url 'supprimer_transaction' transaction.id %}">Supprimer</a>
+                                        {% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                {% if transactions.has_other_pages %}
+                    <nav class="transaction-pagination" aria-label="Pages des transactions">
+                        {% if transactions.has_previous %}<a href="?{% if filtres_page %}{{ filtres_page }}&amp;{% endif %}page={{ transactions.previous_page_number }}">Précédent</a>{% endif %}
+                        <span>Page {{ transactions.number }} sur {{ transactions.paginator.num_pages }}</span>
+                        {% if transactions.has_next %}<a href="?{% if filtres_page %}{{ filtres_page }}&amp;{% endif %}page={{ transactions.next_page_number }}">Suivant</a>{% endif %}
+                    </nav>
+                {% endif %}
+            {% else %}
+                <p class="muted">Aucune transaction enregistrée.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
