@@ -4,83 +4,73 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="FINPILOT aide les PME à suivre leur trésorerie, leurs factures et leurs budgets dans un espace financier clair.">
-    <title>FINPILOT — Pilotez votre activité financière</title>
+    <title>Se connecter — FINPILOT</title>
     <link rel="stylesheet" href="{% static 'core/auth_landing.css' %}?v=2">
 </head>
-<body>
+<body class="login-page">
     <header class="landing-header">
-        <a class="brand" href="{% url 'accueil' %}" aria-label="FINPILOT, accueil">
-            <span class="brand-mark">F</span><span>FINPILOT<small>GESTION FINANCIÈRE PME</small></span>
+        <a class="brand" href="{% url 'site_public' %}" aria-label="Retour à FINPILOT">
+            <span class="brand-mark">F</span>
+            <span>FINPILOT<small>GESTION FINANCIÈRE PME</small></span>
         </a>
         <nav aria-label="Navigation principale">
-            <a href="#fonctionnement">Comment ça marche</a>
-            <a href="#outils">Fonctionnalités</a>
-<a href="https://finpilot-rosy-six.vercel.app/"
-   target="_blank"
-   rel="noopener noreferrer">
-    Découvrir le site
-</a>
+            <a href="{% url 'site_public' %}">Retour au site</a>
+            <a href="{% url 'inscription' %}">Créer mon espace</a>
         </nav>
-        <a class="button button-outline header-login" href="#connexion">Se connecter</a>
     </header>
 
-    <main>
-        <section class="hero">
-            <div class="hero-copy">
-                <p class="eyebrow"><span></span> LE PILOTAGE FINANCIER, PLUS CLAIR</p>
-                <h1>Gardez le contrôle de vos finances. <em>Faites grandir votre activité.</em></h1>
-                <p class="hero-intro">FINPILOT rassemble vos recettes, dépenses, factures et budgets pour vous aider à comprendre votre situation et décider avec confiance.</p>
-                <div class="hero-actions">
-                    <a class="button button-primary" href="#connexion">Se connecter <span aria-hidden="true">→</span></a>
-                    <a class="button button-light" href="{% url 'inscription' %}">Créer mon espace</a>
+    <main class="login-main">
+        <aside class="login-card" aria-labelledby="login-title">
+            <div class="login-card-heading">
+                <span class="login-icon" aria-hidden="true">↗</span>
+                <div>
+                    <p class="eyebrow">VOTRE ESPACE</p>
+                    <h1 id="login-title">Content de vous revoir</h1>
                 </div>
-                <p class="hero-note">Un espace simple pour suivre les chiffres qui comptent au quotidien.</p>
             </div>
 
-            <aside class="login-card" id="connexion" aria-labelledby="login-title">
-                <div class="login-card-heading">
-                    <span class="login-icon" aria-hidden="true">↗</span>
-                    <div><p class="eyebrow">VOTRE ESPACE</p><h2 id="login-title">Content de vous revoir</h2></div>
+            <p class="login-intro">Connectez-vous pour retrouver le suivi financier de votre entreprise.</p>
+
+            {% if form.errors %}
+                <div class="login-error" role="alert">
+                    Adresse e-mail ou mot de passe incorrect. Vérifiez vos identifiants puis réessayez.
                 </div>
-                <p class="login-intro">Connectez-vous pour retrouver le suivi financier de votre entreprise.</p>
-                {% if form.errors %}<div class="login-error" role="alert">Adresse e-mail ou mot de passe incorrect. Vérifiez vos identifiants puis réessayez.</div>{% endif %}
-                {% if next %}{% if user.is_authenticated %}<div class="login-error" role="alert">Votre compte n’a pas accès à cette page. Connectez-vous avec un compte autorisé.</div>{% endif %}{% endif %}
-                <form method="post" class="login-form">
-                    {% csrf_token %}
-                    <label for="{{ form.username.id_for_label }}">Adresse e-mail</label>
-                    {{ form.username }}
-                    <label for="{{ form.password.id_for_label }}">Mot de passe</label>
-                    {{ form.password }}
-                    <p class="forgot-link"><a href="{% url 'mot_de_passe_oublie' %}">Mot de passe oublié ?</a></p>
-                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                    <button class="button button-primary login-submit" type="submit">Se connecter</button>
-                </form>
-                <p class="signup-prompt">Vous découvrez FINPILOT ? <a href="{% url 'inscription' %}">Créer un espace entreprise</a></p>
-            </aside>
-        </section>
+            {% endif %}
 
-        <section class="how-section" id="fonctionnement">
-            <div class="section-heading"><p class="eyebrow">COMMENT ÇA MARCHE</p><h2>Une vue claire, étape par étape</h2><p>Centralisez vos opérations, puis transformez vos données en décisions utiles.</p></div>
-            <div class="steps-grid">
-                <article class="step-card"><span class="step-number">01</span><div class="step-icon">＋</div><h3>Enregistrez l’activité</h3><p>Saisissez vos transactions ou importez-les depuis un fichier CSV. Classez recettes et dépenses par catégorie.</p></article>
-                <article class="step-card"><span class="step-number">02</span><div class="step-icon">▤</div><h3>Suivez vos engagements</h3><p>Gérez vos factures clients et fournisseurs, les paiements reçus et les échéances à venir.</p></article>
-                <article class="step-card"><span class="step-number">03</span><div class="step-icon">⌁</div><h3>Prenez de meilleures décisions</h3><p>Consultez vos budgets, vos rapports et vos prévisions de trésorerie pour savoir où vous en êtes.</p></article>
-            </div>
-        </section>
+            {% if next %}
+                {% if user.is_authenticated %}
+                    <div class="login-error" role="alert">
+                        Votre compte n’a pas accès à cette page. Connectez-vous avec un compte autorisé.
+                    </div>
+                {% endif %}
+            {% endif %}
 
-        <section class="tools-section" id="outils">
-            <div class="tools-copy"><p class="eyebrow">VOTRE GESTION AU MÊME ENDROIT</p><h2>Les bons indicateurs, sans perdre du temps à les chercher.</h2><p>FINPILOT relie les opérations du quotidien à une synthèse facile à comprendre.</p><a class="text-link" href="#connexion">Accéder à mon espace <span aria-hidden="true">→</span></a></div>
-            <div class="feature-list">
-                <article><span class="feature-check">✓</span><div><h3>Trésorerie et prévisions</h3><p>Suivez les entrées, les sorties et les soldes attendus.</p></div></article>
-                <article><span class="feature-check">✓</span><div><h3>Factures et paiements</h3><p>Visualisez les montants à encaisser et les factures à régler.</p></div></article>
-                <article><span class="feature-check">✓</span><div><h3>Budgets et rapports</h3><p>Comparez les dépenses prévues aux dépenses réalisées et exportez vos résultats.</p></div></article>
-                <article><span class="feature-check">✓</span><div><h3>Travail en équipe</h3><p>Partagez l’espace avec les membres de votre entreprise selon leur rôle.</p></div></article>
-            </div>
-        </section>
+            <form method="post" class="login-form">
+                {% csrf_token %}
+                <label for="{{ form.username.id_for_label }}">Adresse e-mail</label>
+                {{ form.username }}
 
-        <section class="closing-cta"><div><p class="eyebrow">FINPILOT · PILOTAGE FINANCIER</p><h2>Prêt à faire le point sur votre activité ?</h2><p>Connectez-vous à votre espace ou créez celui de votre entreprise.</p></div><div class="closing-actions"><a class="button button-white" href="#connexion">Se connecter</a><a class="closing-signup" href="{% url 'inscription' %}">Créer mon espace →</a></div></section>
+                <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+                {{ form.password }}
+
+                <p class="forgot-link">
+                    <a href="{% url 'mot_de_passe_oublie' %}">Mot de passe oublié ?</a>
+                </p>
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <button class="button button-primary login-submit" type="submit">
+                    Se connecter
+                </button>
+            </form>
+
+            <p class="signup-prompt">
+                Vous découvrez FINPILOT ?
+                <a href="{% url 'inscription' %}">Créer un espace entreprise</a>
+            </p>
+        </aside>
     </main>
-    <footer class="landing-footer"><a class="brand footer-brand" href="{% url 'accueil' %}"><span class="brand-mark">F</span><span>FINPILOT</span></a><span>Le pilotage financier de votre entreprise, en un seul espace.</span></footer>
 </body>
 </html>
