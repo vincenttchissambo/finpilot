@@ -1055,3 +1055,34 @@ button {
     outline: 3px solid #3973b955;
     outline-offset: 2px;
 }
+.transaction-entry-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 46px;
+    padding: 0 22px;
+    border-radius: 8px;
+    background: #183556;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.transaction-entry-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.transaction-entry-toggle::after {
+    content: "+";
+    margin-left: 16px;
+    font-size: 22px;
+}
+
+.transaction-entry[open] .transaction-entry-toggle::after {
+    content: "−";
+}
+
+.transaction-entry .transaction-form {
+    margin-top: 24px;
+}

@@ -25,19 +25,28 @@
         </header>
 
         {% if peut_modifier %}
-            <section class="panel">
-                <h3>Ajouter une transaction</h3>
+    <details class="panel transaction-entry" {% if form.errors %}open{% endif %}>
+        <summary class="transaction-entry-toggle">Ajouter une transaction</summary>
 
-                <form method="post" class="transaction-form" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <datalist id="transaction-categories">
-                        {% for categorie in categories_suggerees %}<option value="{{ categorie }}">{% endfor %}
-                    </datalist>
-                    <p class="muted">Les catégories déjà utilisées sont proposées pendant la saisie. Tu peux aussi en créer une nouvelle.</p>
-                    <button type="submit">Enregistrer</button>
-                </form>
-            </section>
+        <form method="post" class="transaction-form" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <datalist id="transaction-categories">
+                {% for categorie in categories_suggerees %}
+                    <option value="{{ categorie }}">
+                {% endfor %}
+            </datalist>
+
+            <p class="muted">Les catégories déjà utilisées sont proposées pendant la saisie. Tu peux aussi en créer une nouvelle.</p>
+            <button type="submit">Enregistrer</button>
+        </form>
+    </details>
+{% else %}
+    <section class="panel">
+        <p class="muted">Ton rôle permet de consulter les transactions sans les modifier.</p>
+    </section>
+{% endif %}
         {% else %}
             <section class="panel"><p class="muted">Ton rôle permet de consulter les transactions sans les modifier.</p></section>
         {% endif %}
