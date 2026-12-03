@@ -82,3 +82,13 @@ h1, h2, h3 { font-family: Manrope, "Segoe UI", sans-serif; letter-spacing: -.045
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr 350px; gap: 28px; padding-top: 65px; padding-bottom: 70px; } .hero h1 { font-size: clamp(36px, 5.5vw, 54px); } .login-card { padding: 23px; } .steps-grid { gap: 12px; } .step-card { padding: 20px; } }
 @media (max-width: 720px) { .landing-header { padding: 12px 18px; } .landing-header nav { display: none; } .hero { grid-template-columns: 1fr; padding: 54px 20px 60px; } .hero-copy { text-align: center; } .hero-copy > .eyebrow, .hero-actions { justify-content: center; } .hero-intro, .hero h1 { margin-right: auto; margin-left: auto; } .hero h1 { max-width: 580px; font-size: clamp(36px, 10vw, 52px); } .login-card { max-width: 520px; justify-self: center; } .how-section, .tools-section { padding: 60px 20px; } .steps-grid { grid-template-columns: 1fr; } .step-card { min-height: auto; } .tools-section { grid-template-columns: 1fr; gap: 28px; } .closing-cta { flex-direction: column; align-items: flex-start; margin: 25px 20px 40px; padding: 28px 23px; } .closing-actions { width: 100%; align-items: stretch; } .button-white { width: 100%; } .landing-footer { align-items: flex-start; flex-direction: column; padding: 20px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+.public-illustration {
+    width: min(280px, 80%);
+    margin: 0 auto 24px;
+}
+
+.public-illustration svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
