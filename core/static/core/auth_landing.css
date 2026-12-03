@@ -119,3 +119,16 @@ h1, h2, h3 { font-family: Manrope, "Segoe UI", sans-serif; letter-spacing: -.045
     min-width: 240px;
     min-height: 58px;
 }
+.public-cta-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    width: 100%;
+    margin-top: clamp(48px, 9vh, 100px);
+    text-align: center;
+}
+
+.public-cta-actions .signup-prompt {
+    margin: 0;
+}
