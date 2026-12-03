@@ -70,7 +70,7 @@ urlpatterns = [
         views.changer_compte_pour_invitation,
         name="changer_compte_invitation",
     ),
-    path("", views.accueil, name="accueil"),
+    path("tableau-de-bord/", views.accueil, name="accueil"),
     path("transactions/", views.transactions, name="transactions"),
     path("rapprochement/", views.rapprochement, name="rapprochement"),
     path("ventes/", views.ventes, name="ventes"),

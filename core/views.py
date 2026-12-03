@@ -5193,3 +5193,5 @@ def superadmin_abonnements(request):
             trial_ends_at__gt=timezone.now(),
         ).count(),
     })
+def site_public(request):
+    return render(request, "registration/site_public.html")
