@@ -92,3 +92,22 @@ h1, h2, h3 { font-family: Manrope, "Segoe UI", sans-serif; letter-spacing: -.045
     width: 100%;
     height: auto;
 }
+.public-cta-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+}
+
+.public-cta-group .public-illustration {
+    margin: 0;
+}
+
+.public-cta-group .signup-prompt {
+    margin: 0;
+}
+
+.public-login-button {
+    justify-content: center;
+}
