@@ -22,11 +22,7 @@
         <a class="{% if active_menu == 'activity' %}active{% endif %}" href="{% url 'journal_activite' %}">Activité</a>
         <a class="{% if active_menu == 'support' %}active{% endif %}" href="{% url 'support' %}">Aide et support{% if support_unread_count %}<span class="support-unread-badge" aria-label="{{ support_unread_count }} nouveau message{% if support_unread_count > 1 %}s{% endif %}">{{ support_unread_count }}</span>{% endif %}</a>
         <a class="{% if active_menu == 'settings' %}active{% endif %}" href="{% url 'parametres_organisation' %}">Paramètres</a>
-        <a href="https://finpilot-rosy-six.vercel.app/"
-   target="_blank"
-   rel="noopener noreferrer">
-    Site public FINPILOT ↗
-</a>
+      
     </nav>
     <form class="sidebar-logout" method="post" action="{% url 'logout' %}">
         {% csrf_token %}
