@@ -4,6 +4,7 @@ from django.db.models import Sum
 
 from .models import Budget, Customer, FinancialObjective, Invoice, InvoicePayment, Membership, Organization, RecurringTransaction, SubscriptionPayment, SupportTicket, Supplier, SupplierBill, SupplierPayment, Transaction
 from django.contrib.auth import get_user_model, password_validation
+from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
@@ -760,3 +761,7 @@ class InscriptionForm(NoBrowserAutocompleteMixin, forms.Form):
                 self.add_error("mot_de_passe", erreur)
 
         return donnees
+class FinpilotLoginForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.pop("autofocus", None)
