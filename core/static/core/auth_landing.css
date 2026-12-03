@@ -164,7 +164,7 @@ h1, h2, h3 { font-family: Manrope, "Segoe UI", sans-serif; letter-spacing: -.045
     border-radius: 18px;
     background: #fff;
 }
-.login-page {
+body.login-page {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -172,11 +172,15 @@ h1, h2, h3 { font-family: Manrope, "Segoe UI", sans-serif; letter-spacing: -.045
 
 .login-main {
     flex: 1;
-    display: grid;
-    place-items: center;
-    padding: 48px 20px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    box-sizing: border-box;
 }
 
 .login-main .login-card {
     width: min(100%, 580px);
+    margin: 0 auto;
 }

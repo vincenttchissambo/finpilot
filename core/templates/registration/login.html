@@ -72,5 +72,14 @@
             </p>
         </aside>
     </main>
+    <script>
+    const emailField = document.querySelector('input[name="username"]');
+    if (emailField) {
+        emailField.removeAttribute("autofocus");
+        if (document.activeElement === emailField) {
+            emailField.blur();
+        }
+    }
+</script>
 </body>
 </html>
