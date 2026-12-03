@@ -17,7 +17,7 @@
             <a href="#fonctionnement">Comment ça marche</a>
             <a href="#outils">Fonctionnalités</a>
             <a href="#faq">FAQ</a>
-            <a href="#confidentialite">Politique de confidentialité</a>
+            <a href="{% url 'confidentialite' %}">Politique de confidentialité</a>
         </nav>
     </header>
 
@@ -119,20 +119,6 @@
     </div>
 </section>
 
-<section class="how-section" id="confidentialite">
-    <div class="section-heading">
-        <p class="eyebrow">VOS DONNÉES</p>
-        <h2>Politique de confidentialité</h2>
-    </div>
-
-    <div class="privacy-content">
-        <p>FINPILOT traite les informations nécessaires à la création de votre compte et à l’utilisation des fonctions de gestion financière, comme le suivi des opérations, des factures et des budgets.</p>
-        <p>Pour toute question concernant vos données, contactez-nous à : <strong>[vincenttchissambo@gmail.com]</strong>.</p>
-        <p></strong> Les données enregistrées dans FINPILOT sont stockées dans la base de données du service et utilisées pour en assurer le fonctionnement. Elles ne sont ni vendues ni utilisées à des fins étrangères aux services proposés par FINPILOT.
-
-        En cas de résiliation de son espace, l’entreprise peut télécharger ses données. Après confirmation par l’administrateur que le téléchargement est terminé, FINPILOT supprime les données correspondantes de sa base de données.</p>
-    </div>
-</section>
     </main>
     <footer class="landing-footer"><a class="brand footer-brand" href="{% url 'site_public' %}"><span class="brand-mark">F</span><span>FINPILOT</span></a><span>Le pilotage financier de votre entreprise, en un seul espace.</span></footer>
 </body>

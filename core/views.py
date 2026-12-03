@@ -5195,3 +5195,5 @@ def superadmin_abonnements(request):
     })
 def site_public(request):
     return render(request, "registration/site_public.html")
+def politique_confidentialite(request):
+    return render(request, "registration/privacy_policy.html")

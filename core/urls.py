@@ -14,6 +14,11 @@ urlpatterns = [
     path("abonnement/expire/", views.abonnement_expire, name="abonnement_expire"),
     path("acces-revoque/", views.espace_revoque, name="espace_revoque"),
     path(
+    "politique-confidentialite/",
+    views.politique_confidentialite,
+    name="confidentialite",
+),
+    path(
         "compte/mot-de-passe/",
         auth_views.PasswordChangeView.as_view(
             template_name="core/password_change_form.html",

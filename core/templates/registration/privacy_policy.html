@@ -1,0 +1,52 @@
+<a href="{% url 'site_public' %}">← Retour au site public</a>
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Politique de confidentialité — FINPILOT</title>
+    <link rel="stylesheet" href="{% static 'core/auth_landing.css' %}?v=2">
+</head>
+<body>
+    <header class="landing-header">
+        <a class="brand" href="{% url 'site_public' %}" aria-label="Retour à FINPILOT">
+            <span class="brand-mark">F</span>
+            <span>FINPILOT<small>GESTION FINANCIÈRE PME</small></span>
+        </a>
+        <nav aria-label="Navigation principale">
+            <a href="{% url 'site_public' %}#fonctionnement">Comment ça marche</a>
+            <a href="{% url 'site_public' %}#outils">Fonctionnalités</a>
+            <a href="{% url 'site_public' %}#faq">FAQ</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="how-section" id="confidentialite">
+            <div class="section-heading">
+                <p class="eyebrow">VOS DONNÉES</p>
+                <h2>Politique de confidentialité</h2>
+            </div>
+
+            <div class="privacy-content">
+                <p>FINPILOT traite les informations nécessaires à la création de votre compte et à l’utilisation des fonctions de gestion financière, comme le suivi des opérations, des factures et des budgets.</p>
+
+                <p>Pour toute question concernant vos données, contactez-nous à :
+                    <a href="mailto:vincenttchissambo@gmail.com">vincenttchissambo@gmail.com</a>.
+                </p>
+
+                <p>Les données enregistrées dans FINPILOT sont stockées dans la base de données du service et utilisées pour en assurer le fonctionnement. Elles ne sont ni vendues ni utilisées à des fins étrangères aux services proposés par FINPILOT.</p>
+
+                <p>En cas de résiliation de son espace, l’entreprise peut télécharger ses données. Après confirmation par l’administrateur que le téléchargement est terminé, FINPILOT supprime les données correspondantes de sa base de données.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        <a class="brand footer-brand" href="{% url 'site_public' %}">
+            <span class="brand-mark">F</span><span>FINPILOT</span>
+        </a>
+        <span>Le pilotage financier de votre entreprise, en un seul espace.</span>
+    </footer>
+</body>
+</html>
