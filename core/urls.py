@@ -1,7 +1,7 @@
-from django.urls import path
 from django.contrib.auth import views as auth_views
-from django.urls import reverse_lazy
 from . import views
+from django.urls import include, path, re_path, reverse_lazy
+from core import views as core_views
 
 urlpatterns = [
     path("health/", views.health_check, name="health_check"),
