@@ -1,29 +1,35 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'core/auth_landing.css' %}?v=2">
 <!doctype html>
 <html lang="fr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Créer un compte — FINPILOT</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/auth_landing.css' %}?v=2">
     <style>
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            background: #f3f6fb;
-            color: #10243f;
-            font-family: Arial, sans-serif;
-        }
+       body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    color: #10243f;
+    font-family: Arial, sans-serif;
+}
 
-        .signup-card {
-            width: min(460px, calc(100% - 40px));
-            padding: 36px;
-            box-sizing: border-box;
-            background: white;
-            border: 1px solid #e1e8f2;
-            border-radius: 20px;
-            box-shadow: 0 18px 50px rgba(16, 36, 63, 0.08);
-        }
+
+       .signup-card {
+    width: min(580px, calc(100% - 40px));
+    margin: auto;
+    padding: 36px;
+    box-sizing: border-box;
+    background: white;
+    border: 1px solid #e1e8f2;
+    border-radius: 20px;
+    box-shadow: 0 18px 50px rgba(16, 36, 63, 0.08);
+}
 
         h1 {
             margin: 0 0 8px;
@@ -112,6 +118,16 @@
     </style>
 </head>
 <body>
+    <header class="landing-header">
+    <a class="brand" href="{% url 'site_public' %}" aria-label="Retour à FINPILOT">
+        <span class="brand-mark">F</span>
+        <span>FINPILOT<small>GESTION FINANCIÈRE PME</small></span>
+    </a>
+    <nav aria-label="Navigation principale">
+        <a href="{% url 'site_public' %}">Retour au site</a>
+        <a href="{% url 'login' %}">Se connecter</a>
+    </nav>
+</header>
     <main class="signup-card">
         <h1>Créer votre espace FINPILOT</h1>
         <p class="intro">Inscrivez votre entreprise pour commencer.</p>
