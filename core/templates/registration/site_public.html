@@ -16,11 +16,8 @@
         <nav aria-label="Navigation principale">
             <a href="#fonctionnement">Comment ça marche</a>
             <a href="#outils">Fonctionnalités</a>
-<a href="https://finpilot-rosy-six.vercel.app/"
-   target="_blank"
-   rel="noopener noreferrer">
-    Découvrir le site
-</a>
+            <a href="#faq">FAQ</a>
+            <a href="#confidentialite">Politique de confidentialité</a>
         </nav>
     </header>
 
@@ -92,6 +89,50 @@
         </section>
 
         <section class="closing-cta"><div><p class="eyebrow">FINPILOT · PILOTAGE FINANCIER</p><h2>Prêt à faire le point sur votre activité ?</h2><p>Connectez-vous à votre espace ou créez celui de votre entreprise.</p></div><div class="closing-actions"><a class="button button-white" href="{% url 'login' %}">Se connecter</a><a class="closing-signup" href="{% url 'inscription' %}">Créer mon espace →</a></div></section>
+        <section class="how-section" id="faq">
+    <div class="section-heading">
+        <p class="eyebrow">FAQ</p>
+        <h2>Questions fréquentes</h2>
+        <p>Quelques réponses pour commencer avec FINPILOT.</p>
+    </div>
+
+    <div class="faq-list">
+        <details>
+            <summary>À quoi sert FINPILOT ?</summary>
+            <p>FINPILOT aide à suivre les recettes, les dépenses, les factures, les budgets et la trésorerie de votre entreprise.</p>
+        </details>
+
+        <details>
+            <summary>Comment créer mon espace entreprise ?</summary>
+            <p>Cliquez sur « Créer un espace entreprise » pour accéder au formulaire d’inscription.</p>
+        </details>
+
+        <details>
+            <summary>Puis-je importer mes opérations ?</summary>
+            <p>FINPILOT propose l’import de données au format CSV. Vous pourrez ensuite consulter et organiser les opérations dans votre espace.</p>
+        </details>
+
+        <details>
+            <summary>Mes collègues peuvent-ils accéder à l’espace ?</summary>
+            <p>FINPILOT propose un espace de travail avec des membres et des rôles d’accès. Les droits dépendent de la configuration de votre organisation.</p>
+        </details>
+    </div>
+</section>
+
+<section class="how-section" id="confidentialite">
+    <div class="section-heading">
+        <p class="eyebrow">VOS DONNÉES</p>
+        <h2>Politique de confidentialité</h2>
+    </div>
+
+    <div class="privacy-content">
+        <p>FINPILOT traite les informations nécessaires à la création de votre compte et à l’utilisation des fonctions de gestion financière, comme le suivi des opérations, des factures et des budgets.</p>
+        <p>Pour toute question concernant vos données, contactez-nous à : <strong>[vincenttchissambo@gmail.com]</strong>.</p>
+        <p></strong> Les données enregistrées dans FINPILOT sont stockées dans la base de données du service et utilisées pour en assurer le fonctionnement. Elles ne sont ni vendues ni utilisées à des fins étrangères aux services proposés par FINPILOT.
+
+        En cas de résiliation de son espace, l’entreprise peut télécharger ses données. Après confirmation par l’administrateur que le téléchargement est terminé, FINPILOT supprime les données correspondantes de sa base de données.</p>
+    </div>
+</section>
     </main>
     <footer class="landing-footer"><a class="brand footer-brand" href="{% url 'site_public' %}"><span class="brand-mark">F</span><span>FINPILOT</span></a><span>Le pilotage financier de votre entreprise, en un seul espace.</span></footer>
 </body>

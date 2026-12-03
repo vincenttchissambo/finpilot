@@ -132,3 +132,35 @@ h1, h2, h3 { font-family: Manrope, "Segoe UI", sans-serif; letter-spacing: -.045
 .public-cta-actions .signup-prompt {
     margin: 0;
 }
+.faq-list,
+.privacy-content {
+    width: min(880px, 100%);
+    margin: 36px auto 0;
+}
+
+.faq-list details {
+    margin-bottom: 12px;
+    padding: 18px 22px;
+    border: 1px solid #dce6ef;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.faq-list summary {
+    color: #173b5e;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.faq-list details p,
+.privacy-content p {
+    color: #627b98;
+    line-height: 1.7;
+}
+
+.privacy-content {
+    padding: 26px;
+    border: 1px solid #dce6ef;
+    border-radius: 18px;
+    background: #fff;
+}
