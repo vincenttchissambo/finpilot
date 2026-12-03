@@ -96,11 +96,14 @@ h1, h2, h3 { font-family: Manrope, "Segoe UI", sans-serif; letter-spacing: -.045
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    gap: 22px;
+    width: 100%;
     text-align: center;
-    gap: 20px;
 }
 
 .public-cta-group .public-illustration {
+    width: min(280px, 80%);
     margin: 0;
 }
 
@@ -109,5 +112,10 @@ h1, h2, h3 { font-family: Manrope, "Segoe UI", sans-serif; letter-spacing: -.045
 }
 
 .public-login-button {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
+    width: auto;
+    min-width: 240px;
+    min-height: 58px;
 }
