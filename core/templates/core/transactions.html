@@ -24,7 +24,7 @@
             {% endif %}
         </header>
 
-        {% if peut_modifier %}
+            {% if peut_modifier %}
     <details class="panel transaction-entry" {% if form.errors %}open{% endif %}>
         <summary class="transaction-entry-toggle">Ajouter une transaction</summary>
 
@@ -46,7 +46,7 @@
     <section class="panel">
         <p class="muted">Ton rôle permet de consulter les transactions sans les modifier.</p>
     </section>
-
+{% endif %}
         <section class="panel">
             <div class="transactions-list-heading">
                 <div>
