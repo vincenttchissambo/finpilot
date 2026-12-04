@@ -2208,14 +2208,20 @@ def previsions_tresorerie(request):
     moyenne_depenses = Decimal("0")
     if nombre_mois_actifs:
         moyenne_recettes = sum(
-            total
-            for ((_, _), type_operation), total in totaux_historique.items()
-            if type_operation == Transaction.Type.RECETTE
+            (
+                total
+                for ((_, _), type_operation), total in totaux_historique.items()
+                if type_operation == Transaction.Type.RECETTE
+            ),
+            Decimal("0"),
         ) / nombre_mois_actifs
         moyenne_depenses = sum(
-            total
-            for ((_, _), type_operation), total in totaux_historique.items()
-            if type_operation == Transaction.Type.DEPENSE
+            (
+                total
+                for ((_, _), type_operation), total in totaux_historique.items()
+                if type_operation == Transaction.Type.DEPENSE
+            ),
+            Decimal("0"),
         ) / nombre_mois_actifs
 
     for regle in regles_actives:
