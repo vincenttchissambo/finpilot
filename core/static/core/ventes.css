@@ -25,7 +25,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
     margin-bottom: 20px;
-    align-items: stretch;
+    align-items: start;
 }
 .sales-card .eyebrow { margin: 0 0 6px; color: #7186a0; font-size: 11px; font-weight: 750; letter-spacing: .12em; }
 .sales-card h3 { margin: 0 0 18px; color: #142b47; font-size: 19px; }
