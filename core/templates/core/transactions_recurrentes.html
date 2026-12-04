@@ -7,7 +7,7 @@
     <title>FINPILOT — Opérations récurrentes</title>
     <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
     <link rel="stylesheet" href="{% static 'core/transactions_recurrentes.css' %}">
-    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=30">
 </head>
 <body>
     {% include 'core/_app_sidebar.html' with active_menu='recurrences' %}
@@ -36,7 +36,7 @@
         {% endif %}
 
         {% if peut_modifier %}
-            <section class="panel recurring-create-panel" id="form-regle">
+            <section class="panel recurring-create-panel" id="form-regle" data-modal data-modal-primary data-modal-button="Nouvelle récurrence"{% if regle_a_modifier or form.errors %} data-modal-open{% endif %}{% if regle_a_modifier %} data-modal-close-url="{% url 'transactions_recurrentes' %}"{% endif %}>
                 <div class="recurring-section-title">
                     <div>
                         <p class="eyebrow">{% if regle_a_modifier %}MODIFICATION{% else %}NOUVELLE RÈGLE{% endif %}</p>
@@ -90,7 +90,7 @@
                                 <span class="recurring-kind {% if regle.type == 'RECETTE' %}is-revenue{% else %}is-expense{% endif %}">{{ regle.get_type_display }}</span>
                                 <div>
                                     <h4>{{ regle.description }}</h4>
-                                    <p>{{ regle.categorie }} · {{ regle.montant|floatformat:0 }} FCFA / mois</p>
+                                    <p>{{ regle.categorie }} · {{ regle.montant|montant }} FCFA / mois</p>
                                     <p>
                                         {% if regle.active %}Prochaine échéance : {{ regle.prochaine_date|date:"d/m/Y" }}{% else %}En pause{% endif %}
                                         {% if regle.date_fin %} · Jusqu’au {{ regle.date_fin|date:"d/m/Y" }}{% endif %}
@@ -118,7 +118,7 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="empty-state">Aucune règle récurrente pour le moment. Crée ta première recette ou dépense mensuelle ci-dessus.</div>
+                <div class="empty-state">Aucune règle récurrente pour le moment. Crée ta première recette ou dépense mensuelle avec le bouton « Nouvelle récurrence ».</div>
             {% endif %}
         </section>
     </main>

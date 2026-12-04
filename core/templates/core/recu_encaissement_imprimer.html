@@ -47,12 +47,12 @@
             {% if paiement.invoice.customer.email %}<p class="detail">{{ paiement.invoice.customer.email }}</p>{% endif %}
             {% if paiement.invoice.customer.phone %}<p class="detail">{{ paiement.invoice.customer.phone }}</p>{% endif %}
         </section>
-        <section class="amount"><span>Montant encaissé le {{ paiement.paid_at|date:"d/m/Y" }}</span><strong>{{ paiement.amount|floatformat:0 }} FCFA</strong></section>
+        <section class="amount"><span>Montant encaissé le {{ paiement.paid_at|date:"d/m/Y" }}</span><strong>{{ paiement.amount|montant }} FCFA</strong></section>
         <section class="rows" aria-label="Détails de l’encaissement">
             <div class="row"><span>Facture concernée</span><strong>{{ paiement.invoice.number }} · {{ paiement.invoice.description }}</strong></div>
             <div class="row"><span>Mode de paiement</span><strong>{{ paiement.get_mode_paiement_display }}</strong></div>
-            <div class="row"><span>Total reçu sur la facture après cet encaissement</span><strong>{{ total_encaisse_apres|floatformat:0 }} FCFA</strong></div>
-            <div class="row"><span>Solde restant après cet encaissement</span><strong>{{ reste_apres|floatformat:0 }} FCFA</strong></div>
+            <div class="row"><span>Total reçu sur la facture après cet encaissement</span><strong>{{ total_encaisse_apres|montant }} FCFA</strong></div>
+            <div class="row"><span>Solde restant après cet encaissement</span><strong>{{ reste_apres|montant }} FCFA</strong></div>
         </section>
         <footer class="footer">{{ organisation.name }} · Reçu d’encaissement {{ paiement.id }}<br>Document généré depuis FINPILOT à partir de l’encaissement enregistré.</footer>
     </main>

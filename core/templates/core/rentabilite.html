@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FINPILOT — Analyse de rentabilité</title>
     <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=30">
     <link rel="stylesheet" href="{% static 'core/rentabilite.css' %}?v=1">
 </head>
 <body>
@@ -34,9 +34,9 @@
         </section>
 
         <section class="profitability-kpis" aria-label="Résultats du mois">
-            <article><span>Recettes encaissées</span><strong>{{ recettes|floatformat:0 }} FCFA</strong><small>{{ nombre_transactions }} transactions sur la période</small></article>
-            <article><span>Dépenses payées</span><strong>{{ depenses|floatformat:0 }} FCFA</strong><small>montants effectivement décaissés</small></article>
-            <article><span>Résultat net</span><strong class="{% if resultat < 0 %}is-negative{% else %}is-positive{% endif %}">{{ resultat|floatformat:0 }} FCFA</strong><small>recettes moins dépenses</small></article>
+            <article><span>Recettes encaissées</span><strong>{{ recettes|montant }} FCFA</strong><small>{{ nombre_transactions }} transactions sur la période</small></article>
+            <article><span>Dépenses payées</span><strong>{{ depenses|montant }} FCFA</strong><small>montants effectivement décaissés</small></article>
+            <article><span>Résultat net</span><strong class="{% if resultat < 0 %}is-negative{% else %}is-positive{% endif %}">{{ resultat|montant }} FCFA</strong><small>recettes moins dépenses</small></article>
             <article><span>Marge nette</span><strong>{{ marge|floatformat:1 }} %</strong><small>résultat net rapporté aux recettes</small></article>
         </section>
 
@@ -46,8 +46,8 @@
                 {% for ligne in evolution %}
                     <div class="profitability-month">
                         <div class="profitability-bar-pair">
-                            <span class="profit-bar income" style="height: {{ ligne.recettes_pct }}%" title="Recettes : {{ ligne.recettes|floatformat:0 }} FCFA"></span>
-                            <span class="profit-bar expense" style="height: {{ ligne.depenses_pct }}%" title="Dépenses : {{ ligne.depenses|floatformat:0 }} FCFA"></span>
+                            <span class="profit-bar income" style="height: {{ ligne.recettes_pct }}%" title="Recettes : {{ ligne.recettes|montant }} FCFA"></span>
+                            <span class="profit-bar expense" style="height: {{ ligne.depenses_pct }}%" title="Dépenses : {{ ligne.depenses|montant }} FCFA"></span>
                         </div>
                         <span>{{ ligne.label }}</span>
                     </div>
@@ -64,14 +64,14 @@
                     <thead><tr><th>Client / dossier</th><th>Recettes</th><th>Coûts associés</th><th>Résultat</th><th>Marge</th></tr></thead>
                     <tbody>{% for ligne in rentabilite_clients %}<tr>
                         <td><strong>{{ ligne.nom }}</strong></td>
-                        <td>{{ ligne.recettes|floatformat:0 }} FCFA</td>
-                        <td>{{ ligne.depenses|floatformat:0 }} FCFA</td>
-                        <td class="{% if ligne.resultat < 0 %}is-negative{% else %}is-positive{% endif %}"><strong>{{ ligne.resultat|floatformat:0 }} FCFA</strong></td>
+                        <td>{{ ligne.recettes|montant }} FCFA</td>
+                        <td>{{ ligne.depenses|montant }} FCFA</td>
+                        <td class="{% if ligne.resultat < 0 %}is-negative{% else %}is-positive{% endif %}"><strong>{{ ligne.resultat|montant }} FCFA</strong></td>
                         <td>{{ ligne.marge|floatformat:1 }} %</td>
                     </tr>{% endfor %}</tbody>
                 </table></div>
             {% else %}<p class="profitability-empty">Aucune transaction n’est associée à un client pour cette période. Tu peux associer un client à une transaction ou à une facture fournisseur lors de la saisie.</p>{% endif %}
-            <div class="allocation-note"><span>Charges sans client associé</span><strong>{{ charges_non_attribuees|floatformat:0 }} FCFA</strong><small>{{ depenses_attribuees|floatformat:0 }} FCFA de dépenses sont attribuées à un client/dossier.</small></div>
+            <div class="allocation-note"><span>Charges sans client associé</span><strong>{{ charges_non_attribuees|montant }} FCFA</strong><small>{{ depenses_attribuees|montant }} FCFA de dépenses sont attribuées à un client/dossier.</small></div>
         </section>
 
         <section class="profitability-card">
@@ -80,8 +80,8 @@
                 <div class="profitability-table-wrap"><table>
                     <thead><tr><th>Catégorie</th><th>Recettes</th><th>Dépenses</th><th>Résultat net</th></tr></thead>
                     <tbody>{% for ligne in rentabilite_categories %}<tr>
-                        <td><strong>{{ ligne.nom }}</strong></td><td>{{ ligne.recettes|floatformat:0 }} FCFA</td><td>{{ ligne.depenses|floatformat:0 }} FCFA</td>
-                        <td class="{% if ligne.resultat < 0 %}is-negative{% else %}is-positive{% endif %}"><strong>{{ ligne.resultat|floatformat:0 }} FCFA</strong></td>
+                        <td><strong>{{ ligne.nom }}</strong></td><td>{{ ligne.recettes|montant }} FCFA</td><td>{{ ligne.depenses|montant }} FCFA</td>
+                        <td class="{% if ligne.resultat < 0 %}is-negative{% else %}is-positive{% endif %}"><strong>{{ ligne.resultat|montant }} FCFA</strong></td>
                     </tr>{% endfor %}</tbody>
                 </table></div>
             {% else %}<p class="profitability-empty">Aucune transaction enregistrée sur cette période.</p>{% endif %}

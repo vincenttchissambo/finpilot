@@ -29,6 +29,8 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
+
+from core.templatetags.finpilot_format import montant as format_montant
 from django.views.decorators.http import require_GET
 
 from .forms import (
@@ -633,7 +635,7 @@ def transactions(request):
                 organisation,
                 request.user,
                 "transaction_creee",
-                f"A ajouté {operation.get_type_display().lower()} « {operation.description} » de {operation.montant} FCFA.",
+                f"A ajouté {operation.get_type_display().lower()} « {operation.description} » de {format_montant(operation.montant)} FCFA.",
             )
             return redirect("transactions")
     else:
@@ -1006,7 +1008,7 @@ def supprimer_transaction(request, pk):
             organisation,
             request.user,
             "transaction_supprimee",
-            f"A supprimé la transaction « {description} » de {montant} FCFA.",
+            f"A supprimé la transaction « {description} » de {format_montant(montant)} FCFA.",
         )
         return redirect("transactions")
 
@@ -1073,8 +1075,8 @@ def actualiser_alertes_budget(organisation):
                 else AnomalyAlert.Risk.MOYEN
             )
             explication = (
-                f"Les dépenses atteignent {total_depense} FCFA "
-                f"pour un budget de {budget.montant_prevu} FCFA "
+                f"Les dépenses atteignent {format_montant(total_depense)} FCFA "
+                f"pour un budget de {format_montant(budget.montant_prevu)} FCFA "
                 "sur cette catégorie et ce mois."
             )
             recommandation = (
@@ -1091,8 +1093,8 @@ def actualiser_alertes_budget(organisation):
                 titre = "Budget atteint"
                 niveau_risque = AnomalyAlert.Risk.MOYEN
                 explication = (
-                    f"Les dépenses ont atteint {total_depense} FCFA, soit 100 % "
-                    f"du budget de {budget.montant_prevu} FCFA pour ce mois."
+                    f"Les dépenses ont atteint {format_montant(total_depense)} FCFA, soit 100 % "
+                    f"du budget de {format_montant(budget.montant_prevu)} FCFA pour ce mois."
                 )
                 recommandation = (
                     "Éviter de nouvelles dépenses dans cette catégorie ou "
@@ -1102,8 +1104,8 @@ def actualiser_alertes_budget(organisation):
                 titre = "Budget bientôt atteint"
                 niveau_risque = AnomalyAlert.Risk.FAIBLE
                 explication = (
-                    f"Les dépenses ont atteint {total_depense} FCFA, soit au moins "
-                    f"80 % du budget de {budget.montant_prevu} FCFA pour ce mois."
+                    f"Les dépenses ont atteint {format_montant(total_depense)} FCFA, soit au moins "
+                    f"80 % du budget de {format_montant(budget.montant_prevu)} FCFA pour ce mois."
                 )
                 recommandation = (
                     "Surveiller les prochaines dépenses de cette catégorie afin "
@@ -1186,7 +1188,7 @@ def actualiser_alertes_echeances(organisation):
                 else "Vérifier le règlement avec le fournisseur et prévoir la sortie de trésorerie dans Fournisseurs."
             )
             risque = AnomalyAlert.Risk.ELEVE if jours >= 30 else AnomalyAlert.Risk.MOYEN
-            explication = f"La facture {facture.number} de {nom} est échue depuis {jours} jour(s). Le solde restant est de {reste} FCFA."
+            explication = f"La facture {facture.number} de {nom} est échue depuis {jours} jour(s). Le solde restant est de {format_montant(reste)} FCFA."
         else:
             titre = "Échéance client dans 7 jours" if type_operation == Transaction.Type.RECETTE else "Facture fournisseur à régler sous 7 jours"
             recommandation = (
@@ -1195,7 +1197,7 @@ def actualiser_alertes_echeances(organisation):
                 else "Vérifier que le solde disponible permettra le règlement à l’échéance."
             )
             risque = AnomalyAlert.Risk.FAIBLE
-            explication = f"La facture {facture.number} de {nom} arrive à échéance le {facture.due_at:%d/%m/%Y}. Le solde restant est de {reste} FCFA."
+            explication = f"La facture {facture.number} de {nom} arrive à échéance le {facture.due_at:%d/%m/%Y}. Le solde restant est de {format_montant(reste)} FCFA."
 
         empreinte = hashlib.sha256(f"{code}:{facture.pk}".encode("utf-8")).hexdigest()
         AnomalyAlert.objects.update_or_create(
@@ -1460,7 +1462,7 @@ def budgets(request):
                 organisation,
                 request.user,
                 "budget_cree",
-                f"A créé le budget « {budget.categorie} » de {budget.montant_prevu} FCFA pour {budget.periode_debut:%m/%Y}.",
+                f"A créé le budget « {budget.categorie} » de {format_montant(budget.montant_prevu)} FCFA pour {budget.periode_debut:%m/%Y}.",
             )
             return redirect("budgets")
     else:

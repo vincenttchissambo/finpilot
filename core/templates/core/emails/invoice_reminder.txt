@@ -2,7 +2,7 @@ Bonjour {{ invoice.customer.name }},
 
 Petit rappel concernant la facture {{ invoice.number }} — {{ invoice.description }} — émise au nom de {{ organization.name }}.
 
-Montant restant à régler : {{ amount_due|floatformat:0 }} FCFA
+Montant restant à régler : {{ amount_due|montant }} FCFA
 Date d’échéance : {{ invoice.due_at|date:"d/m/Y" }}
 {% if days_late %}Cette facture est échue depuis {{ days_late }} jour{{ days_late|pluralize }}.{% endif %}
 

@@ -47,12 +47,12 @@
             {% if paiement.bill.supplier.email %}<p class="detail">{{ paiement.bill.supplier.email }}</p>{% endif %}
             {% if paiement.bill.supplier.phone %}<p class="detail">{{ paiement.bill.supplier.phone }}</p>{% endif %}
         </section>
-        <section class="amount"><span>Montant réglé le {{ paiement.paid_at|date:"d/m/Y" }}</span><strong>{{ paiement.amount|floatformat:0 }} FCFA</strong></section>
+        <section class="amount"><span>Montant réglé le {{ paiement.paid_at|date:"d/m/Y" }}</span><strong>{{ paiement.amount|montant }} FCFA</strong></section>
         <section class="rows" aria-label="Détails du règlement">
             <div class="row"><span>Facture concernée</span><strong>{{ paiement.bill.number }} · {{ paiement.bill.description }}</strong></div>
             <div class="row"><span>Mode de paiement</span><strong>{{ paiement.get_mode_paiement_display }}</strong></div>
-            <div class="row"><span>Total réglé sur la facture après ce paiement</span><strong>{{ total_regle_apres|floatformat:0 }} FCFA</strong></div>
-            <div class="row"><span>Solde restant après ce paiement</span><strong>{{ reste_apres|floatformat:0 }} FCFA</strong></div>
+            <div class="row"><span>Total réglé sur la facture après ce paiement</span><strong>{{ total_regle_apres|montant }} FCFA</strong></div>
+            <div class="row"><span>Solde restant après ce paiement</span><strong>{{ reste_apres|montant }} FCFA</strong></div>
         </section>
         <footer class="footer">{{ organisation.name }} · Avis de règlement {{ paiement.id }}<br>Récapitulatif interne généré depuis le règlement enregistré dans FINPILOT.</footer>
     </main>

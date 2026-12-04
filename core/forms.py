@@ -7,6 +7,22 @@ from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from core.templatetags.finpilot_format import montant as format_montant
+
+
+LIBELLE_CHOIX_VIDE = "Choisir…"
+
+
+def traduire_choix_vide(field):
+    """Remplace « - Select an option - » (libellé anglais de Django) par un libellé français."""
+    if isinstance(field, forms.ModelChoiceField):
+        if field.empty_label is not None:
+            field.empty_label = LIBELLE_CHOIX_VIDE
+    elif isinstance(field, forms.ChoiceField):
+        field.choices = [
+            (valeur, LIBELLE_CHOIX_VIDE if valeur == "" else libelle)
+            for valeur, libelle in field.choices
+        ]
 
 
 class NoBrowserAutocompleteMixin:
@@ -15,6 +31,7 @@ class NoBrowserAutocompleteMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
+            traduire_choix_vide(field)
             if isinstance(field.widget, forms.PasswordInput):
                 continue
             if not isinstance(field.widget, forms.HiddenInput):
@@ -108,7 +125,7 @@ class InvoiceForm(NoBrowserAutocompleteMixin, forms.ModelForm):
             deja_encaisse = self.instance.payments.aggregate(total=Sum("amount"))["total"] or 0
             if data["amount"] < deja_encaisse:
                 self.add_error(
-                    "amount", f"Le montant ne peut pas être inférieur aux encaissements déjà reçus ({deja_encaisse:.0f} FCFA)."
+                    "amount", f"Le montant ne peut pas être inférieur aux encaissements déjà reçus ({format_montant(deja_encaisse)} FCFA)."
                 )
         if data.get("issued_at") and data.get("due_at") and data["due_at"] < data["issued_at"]:
             self.add_error("due_at", "L’échéance ne peut pas précéder la date d’émission.")
@@ -138,7 +155,7 @@ class InvoicePaymentForm(NoBrowserAutocompleteMixin, forms.ModelForm):
             organization=organization
         ).select_related("customer") if organization else Invoice.objects.none()
         self.fields["invoice"].label_from_instance = lambda invoice: (
-            f"{invoice.number} · {invoice.customer.name} · reste {invoice.balance_due:.0f} FCFA"
+            f"{invoice.number} · {invoice.customer.name} · reste {format_montant(invoice.balance_due)} FCFA"
         )
 
     def clean(self):
@@ -253,7 +270,7 @@ class SupplierBillForm(NoBrowserAutocompleteMixin, forms.ModelForm):
             deja_paye = self.instance.payments.aggregate(total=Sum("amount"))["total"] or 0
             if data["amount"] < deja_paye:
                 self.add_error(
-                    "amount", f"Le montant ne peut pas être inférieur aux règlements déjà faits ({deja_paye:.0f} FCFA)."
+                    "amount", f"Le montant ne peut pas être inférieur aux règlements déjà faits ({format_montant(deja_paye)} FCFA)."
                 )
         if data.get("issued_at") and data.get("due_at") and data["due_at"] < data["issued_at"]:
             self.add_error("due_at", "L’échéance ne peut pas précéder la date de la facture.")
@@ -286,7 +303,7 @@ class SupplierPaymentForm(NoBrowserAutocompleteMixin, forms.ModelForm):
             organization=organization
         ).select_related("supplier") if organization else SupplierBill.objects.none()
         self.fields["bill"].label_from_instance = lambda bill: (
-            f"{bill.number} · {bill.supplier.name} · solde {bill.amount - (bill.payments.aggregate(total=Sum('amount'))['total'] or 0):.0f} FCFA"
+            f"{bill.number} · {bill.supplier.name} · solde {format_montant(bill.amount - (bill.payments.aggregate(total=Sum('amount'))['total'] or 0))} FCFA"
         )
 
     def clean(self):

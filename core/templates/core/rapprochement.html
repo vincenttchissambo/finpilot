@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FINPILOT — Rapprochement</title>
     <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=30">
     <link rel="stylesheet" href="{% static 'core/rapprochement.css' %}?v=1">
 </head>
 <body>
@@ -23,7 +23,7 @@
         {% if erreurs %}<div class="reconciliation-alert" role="alert">{% for erreur in erreurs %}<p>{{ erreur }}</p>{% endfor %}</div>{% endif %}
 
         {% if peut_modifier %}
-            <section class="reconciliation-card upload-card">
+            <section class="reconciliation-card upload-card" id="importer-releve" data-modal data-modal-primary data-modal-button="Importer un relevé"{% if formulaire.errors %} data-modal-open{% endif %}>
                 <div><p class="eyebrow">IMPORTER UN RELEVÉ</p><h3>Commencer un rapprochement</h3>
                     <p class="muted">CSV avec date et libellé, puis soit un montant signé, soit deux colonnes débit et crédit. Formats de date acceptés : jj/mm/aaaa ou aaaa-mm-jj.</p></div>
                 <form method="post" enctype="multipart/form-data">
@@ -67,10 +67,10 @@
                                 <td>{{ ligne.operation_date|date:"d/m/Y" }}</td>
                                 <td>{{ ligne.description }}</td>
                                 <td>{{ ligne.reference|default:"—" }}</td>
-                                <td class="{% if ligne.amount_signed < 0 %}amount-out{% else %}amount-in{% endif %}">{% if ligne.amount_signed < 0 %}−{% else %}+{% endif %}{{ ligne.absolute_amount|floatformat:0 }} FCFA</td>
+                                <td class="{% if ligne.amount_signed < 0 %}amount-out{% else %}amount-in{% endif %}">{% if ligne.amount_signed < 0 %}−{% else %}+{% endif %}{{ ligne.absolute_amount|montant }} FCFA</td>
                                 <td>
                                     {% if ligne.transaction %}
-                                        <strong>{{ ligne.transaction.description }}</strong><br><span class="reconciliation-secondary">{{ ligne.transaction.date|date:"d/m/Y" }} · {{ ligne.transaction.get_type_display }} · {{ ligne.transaction.montant|floatformat:0 }} FCFA</span>
+                                        <strong>{{ ligne.transaction.description }}</strong><br><span class="reconciliation-secondary">{{ ligne.transaction.date|date:"d/m/Y" }} · {{ ligne.transaction.get_type_display }} · {{ ligne.transaction.montant|montant }} FCFA</span>
                                     {% elif ligne.ignored %}
                                         <span class="reconciliation-secondary">Cette ligne est exclue du rapprochement.</span>
                                     {% elif ligne.suggestions %}
@@ -79,7 +79,7 @@
                                                 {% csrf_token %}<input type="hidden" name="action" value="rapprocher"><input type="hidden" name="ligne_id" value="{{ ligne.id }}">
                                                 <label class="sr-only" for="transaction-{{ ligne.id }}">Transaction correspondante</label>
                                                 <select id="transaction-{{ ligne.id }}" name="transaction_id" required>
-                                                    {% for suggestion in ligne.suggestions %}<option value="{{ suggestion.id }}">{{ suggestion.date|date:"d/m/Y" }} · {{ suggestion.description }} · {{ suggestion.montant|floatformat:0 }} FCFA</option>{% endfor %}
+                                                    {% for suggestion in ligne.suggestions %}<option value="{{ suggestion.id }}">{{ suggestion.date|date:"d/m/Y" }} · {{ suggestion.description }} · {{ suggestion.montant|montant }} FCFA</option>{% endfor %}
                                                 </select>
                                                 <button type="submit">Confirmer</button>
                                             </form>
@@ -109,7 +109,7 @@
                 {% else %}<p class="muted">Ce relevé ne contient aucune ligne.</p>{% endif %}
             </section>
         {% else %}
-            <section class="reconciliation-card empty-state"><h3>Pas encore de relevé</h3><p class="muted">Importe un relevé CSV pour comparer ses opérations aux transactions FINPILOT.</p></section>
+            <section class="reconciliation-card empty-state"><h3>Pas encore de relevé</h3><p class="muted">Importe un relevé CSV pour comparer ses opérations aux transactions FINPILOT.</p>{% if peut_modifier %}<p><a class="text-action" href="#importer-releve">Importer un relevé →</a></p>{% endif %}</section>
         {% endif %}
     </main>
 </body>

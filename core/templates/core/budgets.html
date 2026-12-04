@@ -7,7 +7,7 @@
     <title>FINPILOT — Budgets</title>
     <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
     <link rel="stylesheet" href="{% static 'core/budgets.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=30">
 </head>
 <body>
     {% include 'core/_app_sidebar.html' with active_menu='budgets' %}
@@ -27,7 +27,7 @@
         </header>
 
         {% if peut_modifier %}
-        <section class="panel budget-form-panel" id="budget-form">
+        <section class="panel budget-form-panel" id="budget-form" data-modal data-modal-primary data-modal-button="Créer un budget"{% if form.errors %} data-modal-open{% endif %}>
             <div class="budget-section-heading">
                 <div>
                     <p class="eyebrow">PLANIFICATION</p>
@@ -90,9 +90,9 @@
                                 <tr>
                                     <td><strong>{{ budget.categorie }}</strong></td>
                                     <td>{{ budget.periode_debut|date:"m/Y" }}</td>
-                                    <td>{{ budget.montant_prevu|floatformat:0 }} FCFA</td>
-                                    <td>{{ budget.depense_reelle|floatformat:0 }} FCFA</td>
-                                    <td>{{ budget.reste|floatformat:0 }} FCFA</td>
+                                    <td>{{ budget.montant_prevu|montant }} FCFA</td>
+                                    <td>{{ budget.depense_reelle|montant }} FCFA</td>
+                                    <td>{{ budget.reste|montant }} FCFA</td>
                                     <td>
                                         {% if budget.est_depasse %}
                                             <span class="budget-status budget-over">

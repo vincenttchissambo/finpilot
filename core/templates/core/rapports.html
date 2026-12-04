@@ -24,7 +24,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=30">
 </head>
 <body>
     {% include 'core/_app_sidebar.html' with active_menu='reports' %}
@@ -68,15 +68,15 @@
         <section class="report-summary" aria-label="Synthèse du mois">
             <article class="report-card">
                 <span>Recettes</span>
-                <strong>{{ recettes|floatformat:0 }} FCFA</strong>
+                <strong>{{ recettes|montant }} FCFA</strong>
             </article>
             <article class="report-card">
                 <span>Dépenses</span>
-                <strong>{{ depenses|floatformat:0 }} FCFA</strong>
+                <strong>{{ depenses|montant }} FCFA</strong>
             </article>
             <article class="report-card">
                 <span>Résultat net</span>
-                <strong>{{ resultat|floatformat:0 }} FCFA</strong>
+                <strong>{{ resultat|montant }} FCFA</strong>
             </article>
             <article class="report-card">
                 <span>Opérations enregistrées</span>
@@ -99,17 +99,17 @@
                         {% for ligne in objectifs_comparaisons %}
                             <article class="objective-result {% if ligne.atteint %}is-achieved{% elif ligne.type == 'limiter' %}is-over{% endif %}">
                                 <div class="objective-result-heading"><span>{{ ligne.libelle }}</span><strong>{{ ligne.etat }}</strong></div>
-                                <p><b>{{ ligne.reel|floatformat:0 }} FCFA</b> réel <span>· cible {{ ligne.cible|floatformat:0 }} FCFA</span></p>
+                                <p><b>{{ ligne.reel|montant }} FCFA</b> réel <span>· cible {{ ligne.cible|montant }} FCFA</span></p>
                                 <div class="objective-progress {% if ligne.type == 'limiter' and not ligne.atteint %}is-over{% endif %}" role="progressbar" aria-valuenow="{{ ligne.barre }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ ligne.barre }}%;"></span></div>
                                 <small>{% if ligne.type == 'limiter' %}{{ ligne.taux }} % du plafond consommé{% else %}{{ ligne.taux }} % de l’objectif atteint{% endif %}</small>
                                 {% if ligne.en_cours %}
                                     <small class="objective-pace-note">
                                         {% if ligne.type == 'limiter' %}
-                                            {% if ligne.jours_restants %}Marge restante : {{ ligne.restant|floatformat:0 }} FCFA · environ {{ ligne.par_jour|floatformat:0 }} FCFA/jour autorisés{% else %}Dernier jour de la période · repère quotidien terminé{% endif %}
+                                            {% if ligne.jours_restants %}Marge restante : {{ ligne.restant|montant }} FCFA · environ {{ ligne.par_jour|montant }} FCFA/jour autorisés{% else %}Dernier jour de la période · repère quotidien terminé{% endif %}
                                         {% else %}
-                                            {% if ligne.jours_restants %}À atteindre : {{ ligne.restant|floatformat:0 }} FCFA · environ {{ ligne.par_jour|floatformat:0 }} FCFA/jour{% else %}Dernier jour de la période · repère quotidien terminé{% endif %}
+                                            {% if ligne.jours_restants %}À atteindre : {{ ligne.restant|montant }} FCFA · environ {{ ligne.par_jour|montant }} FCFA/jour{% else %}Dernier jour de la période · repère quotidien terminé{% endif %}
                                         {% endif %}
-                                        <span>Projection à rythme constant : {{ ligne.projection|floatformat:0 }} FCFA</span>
+                                        <span>Projection à rythme constant : {{ ligne.projection|montant }} FCFA</span>
                                     </small>
                                 {% endif %}
                             </article>
@@ -119,10 +119,9 @@
                     {% endif %}
                 </div>
                 {% if peut_modifier_objectifs %}
-                    <form method="post" class="objective-form">
+                    <form method="post" class="objective-form" data-modal data-modal-inline data-modal-target="#objectifs-mensuels .report-section-heading" data-modal-primary data-modal-eyebrow="CAP SUR LE MOIS" data-modal-title="Définir les repères du mois" data-modal-button="Définir les objectifs"{% if objectif_form.errors %} data-modal-open{% endif %}>
                         {% csrf_token %}<input type="hidden" name="action" value="objectifs">
                         <input type="hidden" name="month" value="{{ mois_numero }}"><input type="hidden" name="year" value="{{ annee }}">
-                        <h4>Définir les repères du mois</h4>
                         {{ objectif_form.as_p }}
                         <button type="submit">Enregistrer les objectifs</button>
                         <p class="objective-form-note">Tu peux définir un, deux ou trois repères. Laisse tout vide puis enregistre pour les retirer de ce mois.</p>
@@ -143,8 +142,8 @@
                 <span>{{ organisation.name }}</span>
             </div>
             <div class="closing-summary">
-                <article><span>À recevoir au {{ date_cloture|date:"d/m" }}</span><strong>{{ solde_clients_a_cloture|floatformat:0 }} FCFA</strong><small>{{ factures_clients_ouvertes|length }} facture(s) client ouverte(s)</small></article>
-                <article><span>À payer au {{ date_cloture|date:"d/m" }}</span><strong>{{ solde_fournisseurs_a_cloture|floatformat:0 }} FCFA</strong><small>{{ factures_fournisseurs_ouvertes|length }} facture(s) fournisseur ouverte(s)</small></article>
+                <article><span>À recevoir au {{ date_cloture|date:"d/m" }}</span><strong>{{ solde_clients_a_cloture|montant }} FCFA</strong><small>{{ factures_clients_ouvertes|length }} facture(s) client ouverte(s)</small></article>
+                <article><span>À payer au {{ date_cloture|date:"d/m" }}</span><strong>{{ solde_fournisseurs_a_cloture|montant }} FCFA</strong><small>{{ factures_fournisseurs_ouvertes|length }} facture(s) fournisseur ouverte(s)</small></article>
                 <article><span>Dépenses sans justificatif</span><strong>{{ depenses_sans_justificatif|length }}</strong><small>sur {{ mois_libelle }} {{ annee }}</small></article>
                 <article><span>Factures fournisseurs sans pièce</span><strong>{{ factures_fournisseurs_sans_justificatif|length }}</strong><small>émises au plus tard à la clôture</small></article>
                 <article><span>Alertes à vérifier</span><strong>{{ alertes_a_verifier|length }}</strong><small>SmartAudit sur la période</small></article>
@@ -154,31 +153,31 @@
                 <article>
                     <h4>Factures clients encore ouvertes</h4>
                     {% if factures_clients_ouvertes %}<div class="report-table-wrap"><table><thead><tr><th>Client</th><th>Facture</th><th>Échéance</th><th>Reste dû</th><th>État à la clôture</th></tr></thead><tbody>
-                        {% for facture in factures_clients_ouvertes %}<tr><td>{{ facture.party }}</td><td>{{ facture.number }}</td><td>{{ facture.due_at|date:"d/m/Y" }}</td><td>{{ facture.remaining|floatformat:0 }} FCFA</td><td>{% if facture.late %}<span class="closing-badge is-late">En retard</span>{% else %}<span class="closing-badge">À échéance</span>{% endif %}</td></tr>{% endfor %}
+                        {% for facture in factures_clients_ouvertes %}<tr><td>{{ facture.party }}</td><td>{{ facture.number }}</td><td>{{ facture.due_at|date:"d/m/Y" }}</td><td>{{ facture.remaining|montant }} FCFA</td><td>{% if facture.late %}<span class="closing-badge is-late">En retard</span>{% else %}<span class="closing-badge">À échéance</span>{% endif %}</td></tr>{% endfor %}
                     </tbody></table></div>{% else %}<p class="report-empty">Aucune créance client ouverte à cette date.</p>{% endif %}
                 </article>
                 <article>
                     <h4>Factures fournisseurs encore ouvertes</h4>
                     {% if factures_fournisseurs_ouvertes %}<div class="report-table-wrap"><table><thead><tr><th>Fournisseur</th><th>Facture</th><th>Échéance</th><th>Reste à payer</th><th>État à la clôture</th></tr></thead><tbody>
-                        {% for facture in factures_fournisseurs_ouvertes %}<tr><td>{{ facture.party }}</td><td>{{ facture.number }}</td><td>{{ facture.due_at|date:"d/m/Y" }}</td><td>{{ facture.remaining|floatformat:0 }} FCFA</td><td>{% if facture.late %}<span class="closing-badge is-late">En retard</span>{% else %}<span class="closing-badge">À échéance</span>{% endif %}</td></tr>{% endfor %}
+                        {% for facture in factures_fournisseurs_ouvertes %}<tr><td>{{ facture.party }}</td><td>{{ facture.number }}</td><td>{{ facture.due_at|date:"d/m/Y" }}</td><td>{{ facture.remaining|montant }} FCFA</td><td>{% if facture.late %}<span class="closing-badge is-late">En retard</span>{% else %}<span class="closing-badge">À échéance</span>{% endif %}</td></tr>{% endfor %}
                     </tbody></table></div>{% else %}<p class="report-empty">Aucune dette fournisseur ouverte à cette date.</p>{% endif %}
                 </article>
                 <article>
                     <h4>Dépenses du mois sans justificatif</h4>
                     {% if depenses_sans_justificatif %}<div class="report-table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Catégorie</th><th>Montant</th></tr></thead><tbody>
-                        {% for operation in depenses_sans_justificatif %}<tr><td>{{ operation.date|date:"d/m/Y" }}</td><td>{{ operation.description }}</td><td>{{ operation.categorie }}</td><td>{{ operation.montant|floatformat:0 }} FCFA</td></tr>{% endfor %}
+                        {% for operation in depenses_sans_justificatif %}<tr><td>{{ operation.date|date:"d/m/Y" }}</td><td>{{ operation.description }}</td><td>{{ operation.categorie }}</td><td>{{ operation.montant|montant }} FCFA</td></tr>{% endfor %}
                     </tbody></table></div>{% else %}<p class="report-empty">Toutes les dépenses de la période ont un justificatif ou aucune dépense n’a été saisie.</p>{% endif %}
                 </article>
                 <article>
                     <h4>Factures fournisseurs sans pièce jointe</h4>
                     {% if factures_fournisseurs_sans_justificatif %}<div class="report-table-wrap"><table><thead><tr><th>Fournisseur</th><th>Facture</th><th>Date</th><th>Montant</th></tr></thead><tbody>
-                        {% for facture in factures_fournisseurs_sans_justificatif %}<tr><td>{{ facture.supplier.name }}</td><td>{{ facture.number }}</td><td>{{ facture.issued_at|date:"d/m/Y" }}</td><td>{{ facture.amount|floatformat:0 }} FCFA</td></tr>{% endfor %}
+                        {% for facture in factures_fournisseurs_sans_justificatif %}<tr><td>{{ facture.supplier.name }}</td><td>{{ facture.number }}</td><td>{{ facture.issued_at|date:"d/m/Y" }}</td><td>{{ facture.amount|montant }} FCFA</td></tr>{% endfor %}
                     </tbody></table></div>{% else %}<p class="report-empty">Toutes les factures fournisseurs ont une pièce jointe.</p>{% endif %}
                 </article>
                 <article>
                     <h4>Alertes SmartAudit à vérifier</h4>
                     {% if alertes_a_verifier %}<div class="report-table-wrap"><table><thead><tr><th>Date</th><th>Alerte</th><th>Montant</th><th>Risque</th></tr></thead><tbody>
-                        {% for alerte in alertes_a_verifier %}<tr><td>{{ alerte.operation_date|date:"d/m/Y" }}</td><td>{{ alerte.title }}</td><td>{{ alerte.amount|floatformat:0 }} FCFA</td><td>{{ alerte.get_risk_display }}</td></tr>{% endfor %}
+                        {% for alerte in alertes_a_verifier %}<tr><td>{{ alerte.operation_date|date:"d/m/Y" }}</td><td>{{ alerte.title }}</td><td>{{ alerte.amount|montant }} FCFA</td><td>{{ alerte.get_risk_display }}</td></tr>{% endfor %}
                     </tbody></table></div>{% else %}<p class="report-empty">Aucune alerte en attente de vérification pour ce mois.</p>{% endif %}
                 </article>
             </div>
@@ -196,10 +195,10 @@
                 {% for ligne in comparaisons %}
                     <article class="report-card comparison-card comparison-{{ ligne.tendance }}">
                         <span>{{ ligne.libelle }}</span>
-                        <strong>{{ ligne.actuel|floatformat:0 }} FCFA</strong>
-                        <small>Mois précédent : {{ ligne.precedent|floatformat:0 }} FCFA</small>
+                        <strong>{{ ligne.actuel|montant }} FCFA</strong>
+                        <small>Mois précédent : {{ ligne.precedent|montant }} FCFA</small>
                         <p>
-                            {% if ligne.ecart > 0 %}+{% endif %}{{ ligne.ecart|floatformat:0 }} FCFA
+                            {% if ligne.ecart > 0 %}+{% endif %}{{ ligne.ecart|montant }} FCFA
                             {% if ligne.pourcentage != None %}
                                 · {% if ligne.ecart > 0 %}+{% endif %}{{ ligne.pourcentage|floatformat:1 }} %
                             {% else %}
@@ -211,6 +210,7 @@
             </div>
         </section>
 
+        <div class="report-split">
         <section class="report-card report-breakdown">
             <div class="report-section-heading">
                 <div>
@@ -228,7 +228,7 @@
                                 <tr>
                                     <td>{% if ligne.type == "RECETTE" %}Recette{% else %}Dépense{% endif %}</td>
                                     <td>{{ ligne.categorie|default:"Sans catégorie" }}</td>
-                                    <td>{{ ligne.total|floatformat:0 }} FCFA</td>
+                                    <td>{{ ligne.total|montant }} FCFA</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -257,7 +257,7 @@
                                     <td>{{ ligne.type_libelle }}</td>
                                     <td>{{ ligne.mode_libelle }}</td>
                                     <td>{{ ligne.nombre }}</td>
-                                    <td>{{ ligne.total|floatformat:0 }} FCFA</td>
+                                    <td>{{ ligne.total|montant }} FCFA</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -267,6 +267,7 @@
                 <p class="muted report-empty">Aucun paiement enregistré pour cette période.</p>
             {% endif %}
         </section>
+        </div>
 
         <section class="report-card report-breakdown budget-comparison">
             <div class="report-section-heading">
@@ -289,12 +290,12 @@
                                     <td><strong>{{ ligne.categorie }}</strong></td>
                                     {% if ligne.sans_budget %}
                                         <td>—</td>
-                                        <td>{{ ligne.reel|floatformat:0 }} FCFA</td>
+                                        <td>{{ ligne.reel|montant }} FCFA</td>
                                         <td>—</td>
                                         <td><span class="budget-report-badge budget-report-unplanned">À budgéter</span></td>
                                     {% else %}
-                                        <td>{{ ligne.prevu|floatformat:0 }} FCFA</td>
-                                        <td>{{ ligne.reel|floatformat:0 }} FCFA</td>
+                                        <td>{{ ligne.prevu|montant }} FCFA</td>
+                                        <td>{{ ligne.reel|montant }} FCFA</td>
                                         <td>
                                             <div class="budget-report-progress {% if ligne.depasse %}is-over{% endif %}" aria-label="{{ ligne.taux_brut }} pour cent du budget consommé">
                                                 <span style="width: {{ ligne.taux }}%;"></span>
@@ -303,7 +304,7 @@
                                         </td>
                                         <td>
                                             {% if ligne.depasse %}
-                                                <span class="budget-report-badge budget-report-over">Dépassé de {{ ligne.depassement|floatformat:0 }} FCFA</span>
+                                                <span class="budget-report-badge budget-report-over">Dépassé de {{ ligne.depassement|montant }} FCFA</span>
                                             {% else %}
                                                 <span class="budget-report-badge budget-report-ok">Dans le budget</span>
                                             {% endif %}

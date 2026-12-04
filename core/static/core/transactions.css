@@ -116,3 +116,4 @@
     .transaction-filter-actions { grid-column: 1 / -1; flex-wrap: wrap; }
     .transaction-totals { grid-template-columns: 1fr; }
 }
+

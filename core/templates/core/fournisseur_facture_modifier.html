@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FINPILOT — Modifier une facture fournisseur</title>
     <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=30">
     <link rel="stylesheet" href="{% static 'core/ventes.css' %}?v=1">
 </head>
 <body>
@@ -22,7 +22,7 @@
         <section class="sales-card sales-edit-card">
             {% if deja_paye > 0 %}
                 <div class="sales-notice">
-                    {{ deja_paye|floatformat:0 }} FCFA ont déjà été réglés. Le montant total doit rester au moins égal à cette somme. Le fournisseur et le numéro de facture sont verrouillés après le premier règlement.
+                    {{ deja_paye|montant }} FCFA ont déjà été réglés. Le montant total doit rester au moins égal à cette somme. Le fournisseur et le numéro de facture sont verrouillés après le premier règlement.
                 </div>
             {% else %}
                 <p class="sales-help">Aucun paiement n’a encore été enregistré : tous les champs peuvent être corrigés.</p>

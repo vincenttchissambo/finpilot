@@ -80,13 +80,13 @@
 
         <table>
             <thead><tr><th>Description</th><th>Montant</th></tr></thead>
-            <tbody><tr><td>{{ facture.description }}</td><td>{{ facture.amount|floatformat:0 }} FCFA</td></tr></tbody>
+            <tbody><tr><td>{{ facture.description }}</td><td>{{ facture.amount|montant }} FCFA</td></tr></tbody>
         </table>
 
         <section class="totals" aria-label="Récapitulatif des montants">
-            <div class="total-row"><span>Total de la facture</span><strong>{{ facture.amount|floatformat:0 }} FCFA</strong></div>
-            <div class="total-row"><span>Total encaissé</span><strong>{{ total_encaisse|floatformat:0 }} FCFA</strong></div>
-            <div class="total-row grand"><span>Reste à payer</span><strong>{{ reste_a_encaisser|floatformat:0 }} FCFA</strong></div>
+            <div class="total-row"><span>Total de la facture</span><strong>{{ facture.amount|montant }} FCFA</strong></div>
+            <div class="total-row"><span>Total encaissé</span><strong>{{ total_encaisse|montant }} FCFA</strong></div>
+            <div class="total-row grand"><span>Reste à payer</span><strong>{{ reste_a_encaisser|montant }} FCFA</strong></div>
         </section>
 
         {% if paiements %}
@@ -97,7 +97,7 @@
                     <tbody>{% for paiement in paiements %}<tr>
                         <td>{{ paiement.paid_at|date:"d/m/Y" }}</td>
                         <td>{{ paiement.get_mode_paiement_display }}</td>
-                        <td>{{ paiement.amount|floatformat:0 }} FCFA</td>
+                        <td>{{ paiement.amount|montant }} FCFA</td>
                     </tr>{% endfor %}</tbody>
                 </table>
             </section>

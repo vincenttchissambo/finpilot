@@ -7,7 +7,7 @@
     <title>Paramètres de l’organisation — FINPILOT</title>
     <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
     <link rel="stylesheet" href="{% static 'core/settings.css' %}">
-    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=30">
 </head>
 <body>
     {% include 'core/_app_sidebar.html' with active_menu='settings' %}
@@ -51,7 +51,9 @@
                 </div>
 
                 {% if peut_modifier %}
-                    <form method="post" class="settings-form">
+                    <p class="settings-label">Nom de l’entreprise</p>
+                    <p class="organization-name">{{ organisation.name }}</p>
+                    <form method="post" class="settings-form" data-modal data-modal-inline data-modal-eyebrow="ORGANISATION" data-modal-title="Informations de l’entreprise" data-modal-button="Modifier les informations"{% if form.errors %} data-modal-open{% endif %}>
                         {% csrf_token %}
                         {{ form.as_p }}
                         <button type="submit">Enregistrer les modifications</button>
@@ -79,7 +81,11 @@
                 </div>
                 <p class="settings-help">Indique le solde disponible et la date à laquelle tu l’as constaté. FINPILOT ajoutera ensuite les transactions datées après ce jour pour calculer le solde estimé.</p>
                 {% if peut_modifier %}
-                    <form method="post" class="settings-form">
+                    {% if organisation.solde_reference != None %}
+                        <p class="settings-label">Solde au {{ organisation.date_solde_reference|date:"d/m/Y" }}</p>
+                        <p class="organization-name">{{ organisation.solde_reference|montant }} FCFA</p>
+                    {% endif %}
+                    <form method="post" class="settings-form" data-modal data-modal-inline data-modal-eyebrow="PRÉVISIONS" data-modal-title="Solde de départ" data-modal-button="{% if organisation.solde_reference != None %}Modifier le solde{% else %}Renseigner le solde{% endif %}"{% if solde_form.errors %} data-modal-open{% endif %}>
                         {% csrf_token %}
                         <input type="hidden" name="action" value="modifier_solde">
                         {{ solde_form.as_p }}
@@ -87,7 +93,7 @@
                     </form>
                 {% elif organisation.solde_reference != None %}
                     <p class="settings-label">Solde au {{ organisation.date_solde_reference|date:"d/m/Y" }}</p>
-                    <p class="organization-name">{{ organisation.solde_reference|floatformat:0 }} FCFA</p>
+                    <p class="organization-name">{{ organisation.solde_reference|montant }} FCFA</p>
                 {% else %}
                     <p class="settings-help">Aucun solde de départ n’a encore été renseigné par le propriétaire.</p>
                 {% endif %}
@@ -211,7 +217,7 @@
                     <p class="settings-help invite-help">
                         Indique son adresse e-mail et son rôle. FINPILOT lui enverra une invitation valable 7 jours. Tu pourras aussi copier le lien si nécessaire.
                     </p>
-                    <form method="post" class="settings-form invitation-form">
+                    <form method="post" class="settings-form invitation-form" data-modal data-modal-inline data-modal-primary data-modal-eyebrow="INVITATIONS" data-modal-title="Inviter un membre" data-modal-button="Inviter un membre"{% if invite_form.errors %} data-modal-open{% endif %}>
                         {% csrf_token %}
                         <input type="hidden" name="action" value="creer_invitation">
                         {{ invite_form.as_p }}
@@ -284,5 +290,6 @@
             });
         });
     </script>
+    <script src="{% static 'core/password_toggle.js' %}"></script>
 </body>
 </html>

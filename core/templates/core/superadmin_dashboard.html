@@ -64,9 +64,9 @@
                 <span class="period-pill">Paiements enregistrés</span>
             </div>
             <div class="revenue-metrics">
-                <article class="revenue-metric"><span>Total encaissé</span><strong>{{ total_encaisse|floatformat:0 }} FCFA</strong><small>Cumul des paiements saisis</small></article>
-                <article class="revenue-metric"><span>Ce mois-ci</span><strong>{{ encaisse_ce_mois|floatformat:0 }} FCFA</strong><small>Du 1er au {{ date_actuelle|date:"d/m/Y" }}</small></article>
-                <article class="revenue-metric"><span>Cette année</span><strong>{{ encaisse_cette_annee|floatformat:0 }} FCFA</strong><small>Depuis le 1er janvier {{ date_actuelle|date:"Y" }}</small></article>
+                <article class="revenue-metric"><span>Total encaissé</span><strong>{{ total_encaisse|montant }} FCFA</strong><small>Cumul des paiements saisis</small></article>
+                <article class="revenue-metric"><span>Ce mois-ci</span><strong>{{ encaisse_ce_mois|montant }} FCFA</strong><small>Du 1er au {{ date_actuelle|date:"d/m/Y" }}</small></article>
+                <article class="revenue-metric"><span>Cette année</span><strong>{{ encaisse_cette_annee|montant }} FCFA</strong><small>Depuis le 1er janvier {{ date_actuelle|date:"Y" }}</small></article>
             </div>
 
             {% if encaissement_enregistre %}<div class="payment-success" role="status">L’encaissement a été enregistré.</div>{% endif %}
@@ -76,8 +76,8 @@
                     <div class="card-heading"><div><p class="eyebrow">TENDANCE</p><h2>Encaissements des 6 derniers mois</h2></div><span class="period-pill">FCFA</span></div>
                     <div class="revenue-chart" role="img" aria-label="Graphique des encaissements mensuels sur les six derniers mois">
                         {% for mois in encaissements_par_mois %}
-                            <div class="revenue-month" title="{{ mois.label }} {{ mois.annee }} : {{ mois.total|floatformat:0 }} FCFA">
-                                <strong>{{ mois.total|floatformat:0 }}</strong>
+                            <div class="revenue-month" title="{{ mois.label }} {{ mois.annee }} : {{ mois.total|montant }} FCFA">
+                                <strong>{{ mois.total|montant }}</strong>
                                 <div class="revenue-bar-track"><i style="height:{{ mois.hauteur }}%"></i></div>
                                 <span>{{ mois.label }}</span>
                             </div>
@@ -102,7 +102,7 @@
                 {% if encaissements_recents %}
                     <div class="admin-table-wrap"><table><thead><tr><th>Date</th><th>Organisation</th><th>Moyen de paiement</th><th>Référence</th><th>Montant encaissé</th></tr></thead><tbody>
                         {% for paiement in encaissements_recents %}
-                            <tr><td>{{ paiement.paid_at|date:"d/m/Y" }}</td><td><strong>{{ paiement.organization.name }}</strong></td><td>{{ paiement.get_method_display }}</td><td>{{ paiement.reference|default:"—" }}</td><td><strong>{{ paiement.amount|floatformat:0 }} FCFA</strong></td></tr>
+                            <tr><td>{{ paiement.paid_at|date:"d/m/Y" }}</td><td><strong>{{ paiement.organization.name }}</strong></td><td>{{ paiement.get_method_display }}</td><td>{{ paiement.reference|default:"—" }}</td><td><strong>{{ paiement.amount|montant }} FCFA</strong></td></tr>
                         {% endfor %}
                     </tbody></table></div>
                 {% else %}<div class="empty-state">Aucun encaissement enregistré. Les totaux resteront à zéro jusqu’à la saisie d’un paiement réellement reçu.</div>{% endif %}

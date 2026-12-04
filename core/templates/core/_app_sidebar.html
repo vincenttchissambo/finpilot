@@ -1,35 +1,91 @@
 <aside class="sidebar">
     <div class="sidebar-mobile-heading">
-        <a class="app-brand" href="{% url 'accueil' %}">FINPILOT</a>
+        <a class="app-brand" href="{% url 'accueil' %}"><span class="app-brand-mark" aria-hidden="true">F</span><span class="app-brand-text">FINPILOT<small>Pilotage financier</small></span></a>
     </div>
-    <p class="subtitle">Pilotage financier</p>
     <button class="sidebar-menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation">
         <span aria-hidden="true">☰</span> Menu
     </button>
     <nav id="main-navigation" aria-label="Navigation principale">
-        <a class="{% if active_menu == 'dashboard' %}active{% endif %}" href="{% url 'accueil' %}">Tableau de bord</a>
-        <a class="{% if active_menu == 'transactions' %}active{% endif %}" href="{% url 'transactions' %}">Transactions</a>
-        <a class="{% if active_menu == 'ventes' %}active{% endif %}" href="{% url 'ventes' %}">Clients et factures</a>
-        <a class="{% if active_menu == 'fournisseurs' %}active{% endif %}" href="{% url 'fournisseurs' %}">Fournisseurs</a>
-        <a class="{% if active_menu == 'recurrences' %}active{% endif %}" href="{% url 'transactions_recurrentes' %}">Opérations récurrentes</a>
-        <a class="{% if active_menu == 'import' %}active{% endif %}" href="{% url 'import_csv' %}">Importer un CSV</a>
-        <a class="{% if active_menu == 'reconciliation' %}active{% endif %}" href="{% url 'rapprochement' %}">Rapprochement</a>
-        <a class="{% if active_menu == 'budgets' %}active{% endif %}" href="{% url 'budgets' %}">Budgets</a>
-        <a class="{% if active_menu == 'audit' %}active{% endif %}" href="{% url 'audit_ai' %}">SmartAudit AI</a>
-        <a class="{% if active_menu == 'reports' %}active{% endif %}" href="{% url 'rapports' %}">Rapports</a>
-        <a class="{% if active_menu == 'profitability' %}active{% endif %}" href="{% url 'rentabilite' %}">Rentabilité</a>
-        <a class="{% if active_menu == 'forecast' %}active{% endif %}" href="{% url 'previsions_tresorerie' %}">Prévisions</a>
-        <a class="{% if active_menu == 'activity' %}active{% endif %}" href="{% url 'journal_activite' %}">Activité</a>
-        <a class="{% if active_menu == 'support' %}active{% endif %}" href="{% url 'support' %}">Aide et support{% if support_unread_count %}<span class="support-unread-badge" aria-label="{{ support_unread_count }} nouveau message{% if support_unread_count > 1 %}s{% endif %}">{{ support_unread_count }}</span>{% endif %}</a>
-        <a class="{% if active_menu == 'settings' %}active{% endif %}" href="{% url 'parametres_organisation' %}">Paramètres</a>
-      
+        <div class="nav-group">
+            <p class="nav-group-label">Pilotage</p>
+            <a class="{% if active_menu == 'dashboard' %}active{% endif %}" href="{% url 'accueil' %}"{% if active_menu == 'dashboard' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Tableau de bord</span></a>
+            <a class="{% if active_menu == 'transactions' %}active{% endif %}" href="{% url 'transactions' %}"{% if active_menu == 'transactions' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><span>Transactions</span></a>
+            <a class="{% if active_menu == 'recurrences' %}active{% endif %}" href="{% url 'transactions_recurrentes' %}"{% if active_menu == 'recurrences' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><span>Opérations récurrentes</span></a>
+            <a class="{% if active_menu == 'import' %}active{% endif %}" href="{% url 'import_csv' %}"{% if active_menu == 'import' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Importer un CSV</span></a>
+            <a class="{% if active_menu == 'reconciliation' %}active{% endif %}" href="{% url 'rapprochement' %}"{% if active_menu == 'reconciliation' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span>Rapprochement</span></a>
+        </div>
+        <div class="nav-group">
+            <p class="nav-group-label">Ventes et achats</p>
+            <a class="{% if active_menu == 'ventes' %}active{% endif %}" href="{% url 'ventes' %}"{% if active_menu == 'ventes' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Clients et factures</span></a>
+            <a class="{% if active_menu == 'fournisseurs' %}active{% endif %}" href="{% url 'fournisseurs' %}"{% if active_menu == 'fournisseurs' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Fournisseurs</span></a>
+        </div>
+        <div class="nav-group">
+            <p class="nav-group-label">Analyse</p>
+            <a class="{% if active_menu == 'budgets' %}active{% endif %}" href="{% url 'budgets' %}"{% if active_menu == 'budgets' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Budgets</span></a>
+            <a class="{% if active_menu == 'audit' %}active{% endif %}" href="{% url 'audit_ai' %}"{% if active_menu == 'audit' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>SmartAudit AI</span></a>
+            <a class="{% if active_menu == 'reports' %}active{% endif %}" href="{% url 'rapports' %}"{% if active_menu == 'reports' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Rapports</span></a>
+            <a class="{% if active_menu == 'profitability' %}active{% endif %}" href="{% url 'rentabilite' %}"{% if active_menu == 'profitability' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Rentabilité</span></a>
+            <a class="{% if active_menu == 'forecast' %}active{% endif %}" href="{% url 'previsions_tresorerie' %}"{% if active_menu == 'forecast' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15c3-1 4-6 7-7s4 2 6 0" stroke-dasharray="3 2"/></svg><span>Prévisions</span></a>
+        </div>
+        <div class="nav-group">
+            <p class="nav-group-label">Organisation</p>
+            <a class="{% if active_menu == 'activity' %}active{% endif %}" href="{% url 'journal_activite' %}"{% if active_menu == 'activity' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Activité</span></a>
+            <a class="{% if active_menu == 'support' %}active{% endif %}" href="{% url 'support' %}"{% if active_menu == 'support' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span>Aide et support</span>{% if support_unread_count %}<span class="support-unread-badge" aria-label="{{ support_unread_count }} nouveau message{% if support_unread_count > 1 %}s{% endif %}">{{ support_unread_count }}</span>{% endif %}</a>
+            <a class="{% if active_menu == 'settings' %}active{% endif %}" href="{% url 'parametres_organisation' %}"{% if active_menu == 'settings' %} aria-current="page"{% endif %}><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Paramètres</span></a>
+        </div>
     </nav>
+    <button class="sidebar-collapse" type="button" aria-expanded="true" aria-controls="main-navigation" aria-label="Réduire le menu">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M16 10l-2 2 2 2"/></svg><span>Réduire le menu</span>
+    </button>
     <form class="sidebar-logout" method="post" action="{% url 'logout' %}">
         {% csrf_token %}
-        <button type="submit">Se déconnecter</button>
+        <button type="submit"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Se déconnecter</span></button>
     </form>
 </aside>
+{% load static %}<script src="{% static 'core/file_drop.js' %}?v=2" defer></script>
+<script src="{% static 'core/form_modals.js' %}?v=2" defer></script>
+<script src="{% static 'core/responsive_tables.js' %}?v=2" defer></script>
 <script>
+    (() => {
+        // La navigation garde sa position de défilement d'une page à l'autre.
+        const nav = document.getElementById('main-navigation');
+        if (!nav) return;
+        const CLE = 'finpilot.sidebarScroll';
+        const sauvee = sessionStorage.getItem(CLE);
+        if (sauvee !== null) nav.scrollTop = Number(sauvee) || 0;
+        const actif = nav.querySelector('a[aria-current="page"]');
+        if (actif) {
+            const n = nav.getBoundingClientRect(), a = actif.getBoundingClientRect();
+            if (a.top < n.top || a.bottom > n.bottom) actif.scrollIntoView({ block: 'center' });
+        }
+        const memoriser = () => sessionStorage.setItem(CLE, String(nav.scrollTop));
+        nav.addEventListener('click', memoriser);
+        window.addEventListener('pagehide', memoriser);
+    })();
+    (() => {
+        // Barre latérale repliable (ordinateur) : état mémorisé dans le navigateur.
+        const root = document.documentElement;
+        const button = document.querySelector('.sidebar-collapse');
+        const links = document.querySelectorAll('.sidebar nav a, .sidebar-logout button');
+        const KEY = 'finpilot.sidebar';
+        const apply = (collapsed) => {
+            root.classList.toggle('sidebar-collapsed', collapsed);
+            button?.setAttribute('aria-expanded', String(!collapsed));
+            button?.setAttribute('aria-label', collapsed ? 'Déplier le menu' : 'Réduire le menu');
+            if (button) button.title = collapsed ? 'Déplier le menu' : '';
+            links.forEach((el) => { el.title = collapsed ? el.textContent.trim().replace(/\s+\d+$/, '') : ''; });
+        };
+        let saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (e) {}
+        apply(saved === 'collapsed');
+        requestAnimationFrame(() => root.classList.add('sidebar-ready'));
+        button?.addEventListener('click', () => {
+            const collapsed = !root.classList.contains('sidebar-collapsed');
+            apply(collapsed);
+            try { localStorage.setItem(KEY, collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
+        });
+    })();
+
     (() => {
         const sidebar = document.querySelector('.sidebar');
         const toggle = sidebar?.querySelector('.sidebar-menu-toggle');

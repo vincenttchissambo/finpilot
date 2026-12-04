@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FINPILOT — Transactions</title>
     <link rel="stylesheet" href="{% static 'core/style.css' %}?v=3">
-    <link rel="stylesheet" href="{% static 'core/transactions.css' %}">
-    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/transactions.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=30">
 </head>
 <body>
     {% include 'core/_app_sidebar.html' with active_menu='transactions' %}
@@ -20,13 +20,15 @@
                 <p class="muted">Enregistre et consulte les opérations financières.</p>
             </div>
             {% if peut_modifier %}
-                <a class="transactions-export" href="{% url 'transactions_recurrentes' %}">Gérer les récurrences</a>
+                <div class="page-actions">
+                    <a class="page-button page-button-secondary" href="{% url 'transactions_recurrentes' %}">Gérer les récurrences</a>
+                </div>
             {% endif %}
         </header>
 
             {% if peut_modifier %}
-    <details class="panel transaction-entry" {% if form.errors %}open{% endif %}>
-        <summary class="transaction-entry-toggle">Ajouter une transaction</summary>
+    <details class="panel transaction-entry" id="transaction-entry" data-modal data-modal-primary data-modal-button="Ajouter une transaction" {% if form.errors %}open{% endif %}>
+        <summary class="transaction-entry-toggle"><p class="eyebrow">TRANSACTIONS</p><h3>Nouvelle transaction</h3></summary>
 
         <form method="post" class="transaction-form" enctype="multipart/form-data">
             {% csrf_token %}
@@ -108,15 +110,15 @@
             <section class="transaction-totals" aria-label="Totaux des transactions affichées">
                 <article>
                     <span>Recettes filtrées</span>
-                    <strong>{{ total_recettes_filtrees|floatformat:0 }} FCFA</strong>
+                    <strong>{{ total_recettes_filtrees|montant }} FCFA</strong>
                 </article>
                 <article>
                     <span>Dépenses filtrées</span>
-                    <strong>{{ total_depenses_filtrees|floatformat:0 }} FCFA</strong>
+                    <strong>{{ total_depenses_filtrees|montant }} FCFA</strong>
                 </article>
                 <article>
                     <span>Solde net filtré</span>
-                    <strong>{{ resultat_filtre|floatformat:0 }} FCFA</strong>
+                    <strong>{{ resultat_filtre|montant }} FCFA</strong>
                 </article>
             </section>
 
@@ -130,7 +132,7 @@
                             <th>Mode de paiement</th>
                             <th>Description</th>
                             <th>Catégorie</th>
-                            <th>Montant</th>
+                            <th class="col-montant">Montant</th>
                             <th>Justificatif</th>
                             {% if peut_modifier %}<th>Actions</th>{% endif %}
                         </tr>
@@ -143,7 +145,7 @@
                                 <td>{{ transaction.get_mode_paiement_display }}</td>
                                 <td>{{ transaction.description }}</td>
                                 <td>{{ transaction.categorie }}</td>
-                                <td>{{ transaction.montant|floatformat:0 }} FCFA</td>
+                                <td class="col-montant">{{ transaction.montant|montant }} FCFA</td>
                                 <td>
                                     {% if transaction.justificatif %}
                                         <a class="transaction-receipt-link" href="{% url 'telecharger_justificatif' transaction.id %}">Télécharger</a>

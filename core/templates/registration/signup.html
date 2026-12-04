@@ -1,5 +1,4 @@
 {% load static %}
-<link rel="stylesheet" href="{% static 'core/auth_landing.css' %}?v=2">
 <!doctype html>
 <html lang="fr">
 <head>
@@ -7,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Créer un compte — FINPILOT</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'core/auth_landing.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/auth_landing.css' %}?v=6">
     <style>
        body {
     margin: 0;
@@ -161,5 +160,6 @@
             <a href="{% url 'login' %}">Se connecter</a>
         </p>
     </main>
+    <script src="{% static 'core/password_toggle.js' %}"></script>
 </body>
 </html>

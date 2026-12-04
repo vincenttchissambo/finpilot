@@ -1,12 +1,12 @@
 {% load static %}
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="no-js">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="FINPILOT aide les PME à suivre leur trésorerie, leurs factures et leurs budgets dans un espace financier clair.">
     <title>FINPILOT — Pilotez votre activité financière</title>
-    <link rel="stylesheet" href="{% static 'core/auth_landing.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/auth_landing.css' %}?v=6">
 </head>
 <body>
     <header class="landing-header">
@@ -16,9 +16,13 @@
         <nav aria-label="Navigation principale">
             <a href="#fonctionnement">Comment ça marche</a>
             <a href="#outils">Fonctionnalités</a>
+            <a href="#securite">Vos données</a>
             <a href="#faq">FAQ</a>
-            <a href="{% url 'confidentialite' %}">Politique de confidentialité</a>
         </nav>
+        <div class="header-actions">
+            <a class="header-login" href="{% url 'login' %}">Se connecter</a>
+            <a class="button button-primary button-small" href="{% url 'inscription' %}">Créer mon espace</a>
+        </div>
     </header>
 
     <main>
@@ -27,99 +31,205 @@
                 <p class="eyebrow"><span></span> LE PILOTAGE FINANCIER, PLUS CLAIR</p>
                 <h1>Gardez le contrôle de vos finances. <em>Faites grandir votre activité.</em></h1>
                 <p class="hero-intro">FINPILOT rassemble vos recettes, dépenses, factures et budgets pour vous aider à comprendre votre situation et décider avec confiance.</p>
-             
-                <p class="hero-note">Un espace simple pour suivre les chiffres qui comptent au quotidien.</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="{% url 'inscription' %}">Créer mon espace <span aria-hidden="true">→</span></a>
+                    <a class="button button-light" href="{% url 'login' %}">Se connecter</a>
+                </div>
+                <ul class="hero-points">
+                    <li>14 jours d’essai gratuit</li>
+                    <li>Montants en FCFA</li>
+                    <li>Travail en équipe</li>
+                </ul>
             </div>
 
-                </form>
-                <div class="public-cta-group">
-                <div class="public-illustration" aria-hidden="true">
-    <svg viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
-        <rect x="10" y="10" width="300" height="200" rx="28" fill="#eaf5f5"/>
-        <circle cx="160" cy="105" r="68" fill="#d9f0e9"/>
+            <div class="hero-preview" aria-hidden="true">
+                <div class="preview-window">
+                    <div class="preview-bar"><span></span><span></span><span></span><p>Tableau de bord</p></div>
+                    <div class="preview-body">
+                        <div class="preview-kpis">
+                            <div><small>Recettes du mois</small><strong>4&nbsp;850&nbsp;000</strong><em class="up">+12&nbsp;%</em></div>
+                            <div><small>Dépenses</small><strong>3&nbsp;120&nbsp;000</strong><em class="down">−4&nbsp;%</em></div>
+                        </div>
+                        <div class="preview-chart">
+                            <div class="preview-chart-head"><small>Recettes et dépenses</small><small>6 mois</small></div>
+                            <div class="preview-bars">
+                                <span style="--r:58%;--d:44%"></span><span style="--r:46%;--d:52%"></span><span style="--r:70%;--d:48%"></span>
+                                <span style="--r:64%;--d:55%"></span><span style="--r:82%;--d:50%"></span><span style="--r:92%;--d:58%"></span>
+                            </div>
+                        </div>
+                        <ul class="preview-list">
+                            <li><i class="in">↗</i><span>Hôtel Teranga<small>Facture F-2026-014 · Wave</small></span><b class="in">+700&nbsp;000</b></li>
+                            <li><i class="out">↘</i><span>Loyer bureau<small>Virement bancaire</small></span><b>−400&nbsp;000</b></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="preview-float">
+                    <i>✓</i><span><strong>Budget respecté</strong><small>Marketing · 72 % consommé</small></span>
+                </div>
+            </div>
+        </section>
 
-        <rect x="205" y="38" width="76" height="58" rx="12" fill="white"/>
-        <path d="M222 79V67M240 79V56M258 79V48" stroke="#159c74" stroke-width="8" stroke-linecap="round"/>
-        <path d="M218 84H268" stroke="#d7e5e8" stroke-width="3" stroke-linecap="round"/>
-
-        <circle cx="150" cy="78" r="22" fill="#bd805f"/>
-        <path d="M129 76c1-25 42-31 46 0-9-8-16-12-27-11-5 7-11 10-19 11" fill="#172d4b"/>
-        <path d="M116 151c2-31 16-48 34-48s33 17 35 48" fill="#159c74"/>
-        <path d="M133 111l17 17 17-17" fill="white"/>
-        <path d="M139 128l11 13 11-13" fill="#173b5e"/>
-
-        <rect x="82" y="151" width="136" height="9" rx="4.5" fill="#173b5e"/>
-        <path d="M103 160l-8 23M197 160l8 23" stroke="#173b5e" stroke-width="6" stroke-linecap="round"/>
-        <rect x="126" y="137" width="68" height="43" rx="5" fill="#173b5e"/>
-        <rect x="131" y="142" width="58" height="32" rx="2" fill="white"/>
-        <path d="M138 166l12-11 9 6 14-13" fill="none" stroke="#159c74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-</div>
-<div class="public-cta-actions">
-<a class="button button-primary public-login-button"
-   href="{% url 'login' %}">
-    Se connecter <span aria-hidden="true">→</span>
-</a>
-
-<p class="signup-prompt">
-    Vous découvrez FINPILOT ?
-    <a href="{% url 'inscription' %}">Créer un espace entreprise</a>
-</p>
-</div>
-    </aside>
+        <section class="payments-strip" aria-label="Moyens de paiement suivis">
+            <p>Suivez chaque opération, quel que soit le moyen de paiement</p>
+            <ul>
+                <li>Wave</li><li>Orange Money</li><li>Virement bancaire</li><li>Espèces</li><li>Carte bancaire</li><li>Chèque</li>
+            </ul>
         </section>
 
         <section class="how-section" id="fonctionnement">
-            <div class="section-heading"><p class="eyebrow">COMMENT ÇA MARCHE</p><h2>Une vue claire, étape par étape</h2><p>Centralisez vos opérations, puis transformez vos données en décisions utiles.</p></div>
-            <div class="steps-grid">
-                <article class="step-card"><span class="step-number">01</span><div class="step-icon">＋</div><h3>Enregistrez l’activité</h3><p>Saisissez vos transactions ou importez-les depuis un fichier CSV. Classez recettes et dépenses par catégorie.</p></article>
-                <article class="step-card"><span class="step-number">02</span><div class="step-icon">▤</div><h3>Suivez vos engagements</h3><p>Gérez vos factures clients et fournisseurs, les paiements reçus et les échéances à venir.</p></article>
-                <article class="step-card"><span class="step-number">03</span><div class="step-icon">⌁</div><h3>Prenez de meilleures décisions</h3><p>Consultez vos budgets, vos rapports et vos prévisions de trésorerie pour savoir où vous en êtes.</p></article>
+            <div class="section-heading reveal"><p class="eyebrow">COMMENT ÇA MARCHE</p><h2>Une vue claire, en trois étapes</h2><p>Centralisez vos opérations, puis transformez vos données en décisions utiles.</p></div>
+            <ol class="steps">
+                <li class="step reveal"><span class="step-index">1</span><div class="step-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><h3>Enregistrez l’activité</h3><p>Saisissez vos transactions ou importez-les depuis un fichier CSV. Classez recettes et dépenses par catégorie.</p></li>
+                <li class="step reveal"><span class="step-index">2</span><div class="step-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><h3>Suivez vos engagements</h3><p>Gérez vos factures clients et fournisseurs, les paiements reçus et les échéances à venir.</p></li>
+                <li class="step reveal"><span class="step-index">3</span><div class="step-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><h3>Décidez en confiance</h3><p>Consultez budgets, rapports et prévisions de trésorerie pour savoir où vous en êtes et où vous allez.</p></li>
+            </ol>
+        </section>
+
+        <section class="features-section" id="outils">
+            <div class="section-heading reveal"><p class="eyebrow">FONCTIONNALITÉS</p><h2>Toute votre gestion financière, au même endroit</h2><p>Des outils simples qui relient les opérations du quotidien à une synthèse facile à lire.</p></div>
+            <div class="bento">
+                <article class="bento-card bento-wide reveal">
+                    <div class="bento-text">
+                        <div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+                        <h3>Budgets et objectifs</h3>
+                        <p>Fixez un budget par catégorie et des objectifs mensuels, puis suivez en temps réel ce qui a été consommé et la projection en fin de mois.</p>
+                    </div>
+                    <div class="mini-budget" aria-hidden="true">
+                        <div><span>Loyer</span><b>400 000 / 400 000</b><i style="--p:100%"></i></div>
+                        <div><span>Salaires</span><b>1 120 000 / 1 500 000</b><i style="--p:75%"></i></div>
+                        <div><span>Marketing</span><b>144 000 / 200 000</b><i style="--p:72%"></i></div>
+                    </div>
+                </article>
+                <article class="bento-card bento-accent reveal">
+                    <div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+                    <h3>SmartAudit</h3>
+                    <p>Des alertes automatiques : doublons, dépenses inhabituelles, budgets dépassés, factures en retard.</p>
+                </article>
+                <article class="bento-card reveal">
+                    <div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
+                    <h3>Factures et relances</h3>
+                    <p>Suivez ce que vos clients vous doivent, enregistrez les encaissements et préparez vos relances.</p>
+                </article>
+                <article class="bento-card reveal">
+                    <div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></div>
+                    <h3>Fournisseurs</h3>
+                    <p>Centralisez les factures à régler, les justificatifs et les preuves de règlement.</p>
+                </article>
+                <article class="bento-card reveal">
+                    <div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div>
+                    <h3>Rapprochement bancaire</h3>
+                    <p>Importez votre relevé et associez chaque ligne à une opération enregistrée.</p>
+                </article>
+                <article class="bento-card reveal">
+                    <div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
+                    <h3>Import CSV</h3>
+                    <p>Reprenez votre historique en quelques minutes, avec un aperçu avant validation.</p>
+                </article>
+                <article class="bento-card reveal">
+                    <div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+                    <h3>Travail en équipe</h3>
+                    <p>Invitez vos collaborateurs : propriétaire, administrateur, trésorier ou membre.</p>
+                </article>
+                <article class="bento-card reveal">
+                    <div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15c3-1 4-6 7-7s4 2 6 0"/></svg></div>
+                    <h3>Prévisions de trésorerie</h3>
+                    <p>Anticipez le solde attendu grâce aux factures à venir et aux opérations récurrentes.</p>
+                </article>
             </div>
         </section>
 
-        <section class="tools-section" id="outils">
-            <div class="tools-copy"><p class="eyebrow">VOTRE GESTION AU MÊME ENDROIT</p><h2>Les bons indicateurs, sans perdre du temps à les chercher.</h2><p>FINPILOT relie les opérations du quotidien à une synthèse facile à comprendre.</p><a class="text-link" href="{% url 'login' %}">Accéder à mon espace <span aria-hidden="true">→</span></a></div>
-            <div class="feature-list">
-                <article><span class="feature-check">✓</span><div><h3>Trésorerie et prévisions</h3><p>Suivez les entrées, les sorties et les soldes attendus.</p></div></article>
-                <article><span class="feature-check">✓</span><div><h3>Factures et paiements</h3><p>Visualisez les montants à encaisser et les factures à régler.</p></div></article>
-                <article><span class="feature-check">✓</span><div><h3>Budgets et rapports</h3><p>Comparez les dépenses prévues aux dépenses réalisées et exportez vos résultats.</p></div></article>
-                <article><span class="feature-check">✓</span><div><h3>Travail en équipe</h3><p>Partagez l’espace avec les membres de votre entreprise selon leur rôle.</p></div></article>
+        <section class="trust-section" id="securite">
+            <div class="trust-copy reveal">
+                <p class="eyebrow">VOS DONNÉES</p>
+                <h2>Vos chiffres restent les vôtres</h2>
+                <p>Chaque entreprise dispose de son propre espace. Vous gardez la main sur qui voit quoi, et vous pouvez récupérer vos données à tout moment.</p>
+                <a class="text-link" href="{% url 'confidentialite' %}">Lire la politique de confidentialité <span aria-hidden="true">→</span></a>
+            </div>
+            <ul class="trust-list">
+                <li class="reveal"><div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div><h3>Espace séparé par entreprise</h3><p>Les données d’une organisation ne sont visibles que par ses membres.</p></div></li>
+                <li class="reveal"><div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div><h3>Droits selon le rôle</h3><p>Seuls les rôles autorisés peuvent modifier les données ou gérer l’équipe.</p></div></li>
+                <li class="reveal"><div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div><h3>Journal d’activité</h3><p>Chaque action importante est tracée : qui a fait quoi, et quand.</p></div></li>
+                <li class="reveal"><div class="feat-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div><div><h3>Export de vos données</h3><p>Le propriétaire de l’espace peut exporter l’ensemble des données de l’organisation.</p></div></li>
+            </ul>
+        </section>
+
+        <section class="faq-section" id="faq">
+            <div class="faq-intro reveal">
+                <p class="eyebrow">FAQ</p>
+                <h2>Questions fréquentes</h2>
+                <p>Quelques réponses pour bien démarrer avec FINPILOT.</p>
+            </div>
+            <div class="faq-items">
+                <details open>
+                    <summary>À quoi sert FINPILOT ?</summary>
+                    <p>FINPILOT aide à suivre les recettes, les dépenses, les factures, les budgets et la trésorerie de votre entreprise, dans un espace unique.</p>
+                </details>
+                <details>
+                    <summary>Comment créer mon espace entreprise ?</summary>
+                    <p>Cliquez sur « Créer mon espace », renseignez le nom de votre entreprise et votre adresse e-mail : votre espace est prêt immédiatement.</p>
+                </details>
+                <details>
+                    <summary>Puis-je importer mes opérations existantes ?</summary>
+                    <p>Oui. FINPILOT importe vos opérations au format CSV, avec un aperçu avant validation. Vous pouvez aussi importer vos relevés bancaires pour le rapprochement.</p>
+                </details>
+                <details>
+                    <summary>Mes collègues peuvent-ils accéder à l’espace ?</summary>
+                    <p>Oui. Vous pouvez inviter des membres et leur attribuer un rôle : administrateur, trésorier ou membre. Les droits dépendent de ce rôle.</p>
+                </details>
+                <details>
+                    <summary>Puis-je récupérer mes données ?</summary>
+                    <p>Oui. Le propriétaire de l’espace peut exporter les données de l’organisation depuis les paramètres. Les rapports et listes de factures s’exportent aussi en CSV.</p>
+                </details>
             </div>
         </section>
 
-        <section class="closing-cta"><div><p class="eyebrow">FINPILOT · PILOTAGE FINANCIER</p><h2>Prêt à faire le point sur votre activité ?</h2><p>Connectez-vous à votre espace ou créez celui de votre entreprise.</p></div><div class="closing-actions"><a class="button button-white" href="{% url 'login' %}">Se connecter</a><a class="closing-signup" href="{% url 'inscription' %}">Créer mon espace →</a></div></section>
-        <section class="how-section" id="faq">
-    <div class="section-heading">
-        <p class="eyebrow">FAQ</p>
-        <h2>Questions fréquentes</h2>
-        <p>Quelques réponses pour commencer avec FINPILOT.</p>
-    </div>
-
-    <div class="faq-list">
-        <details>
-            <summary>À quoi sert FINPILOT ?</summary>
-            <p>FINPILOT aide à suivre les recettes, les dépenses, les factures, les budgets et la trésorerie de votre entreprise.</p>
-        </details>
-
-        <details>
-            <summary>Comment créer mon espace entreprise ?</summary>
-            <p>Cliquez sur « Créer un espace entreprise » pour accéder au formulaire d’inscription.</p>
-        </details>
-
-        <details>
-            <summary>Puis-je importer mes opérations ?</summary>
-            <p>FINPILOT propose l’import de données au format CSV. Vous pourrez ensuite consulter et organiser les opérations dans votre espace.</p>
-        </details>
-
-        <details>
-            <summary>Mes collègues peuvent-ils accéder à l’espace ?</summary>
-            <p>FINPILOT propose un espace de travail avec des membres et des rôles d’accès. Les droits dépendent de la configuration de votre organisation.</p>
-        </details>
-    </div>
-</section>
-
+        <section class="closing-cta reveal">
+            <div>
+                <p class="eyebrow">PRÊT À DÉMARRER ?</p>
+                <h2>Faites le point sur votre activité dès aujourd’hui</h2>
+                <p>Profitez de 14 jours d’essai gratuit : créez l’espace de votre entreprise en quelques instants, puis invitez votre équipe.</p>
+            </div>
+            <div class="closing-actions">
+                <a class="button button-white" href="{% url 'inscription' %}">Créer mon espace <span aria-hidden="true">→</span></a>
+                <a class="closing-signup" href="{% url 'login' %}">J’ai déjà un compte · Se connecter</a>
+            </div>
+        </section>
     </main>
-    <footer class="landing-footer"><a class="brand footer-brand" href="{% url 'site_public' %}"><span class="brand-mark">F</span><span>FINPILOT</span></a><span>Le pilotage financier de votre entreprise, en un seul espace.</span></footer>
+
+    <footer class="site-footer">
+        <div class="site-footer-top">
+            <div class="site-footer-brand">
+                <a class="brand" href="{% url 'site_public' %}"><span class="brand-mark">F</span><span>FINPILOT<small>GESTION FINANCIÈRE PME</small></span></a>
+                <p>Le pilotage financier de votre entreprise, en un seul espace.</p>
+            </div>
+            <nav aria-label="Liens du pied de page">
+                <div><h3>Produit</h3><a href="#fonctionnement">Comment ça marche</a><a href="#outils">Fonctionnalités</a><a href="#faq">FAQ</a></div>
+                <div><h3>Compte</h3><a href="{% url 'inscription' %}">Créer mon espace</a><a href="{% url 'login' %}">Se connecter</a></div>
+                <div><h3>Informations</h3><a href="#securite">Vos données</a><a href="{% url 'confidentialite' %}">Politique de confidentialité</a></div>
+            </nav>
+        </div>
+        <p class="site-footer-bottom">© {% now "Y" %} FINPILOT. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        (() => {
+            const root = document.documentElement;
+            root.classList.replace('no-js', 'js');
+            const items = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                items.forEach((el) => el.classList.add('is-visible'));
+                return;
+            }
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: '0px 0px -8% 0px' });
+            items.forEach((el) => observer.observe(el));
+        })();
+    </script>
 </body>
 </html>

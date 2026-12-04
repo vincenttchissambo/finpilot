@@ -8,7 +8,7 @@
       <p>Bonjour {{ invoice.customer.name }},</p>
       <p>Petit rappel concernant la facture <strong>{{ invoice.number }}</strong> — {{ invoice.description }}.</p>
       <table role="presentation" style="width:100%;margin:20px 0;border-collapse:collapse;background:#f5f8fb;border-radius:9px">
-        <tr><td style="padding:10px 13px;color:#64768b">Montant restant</td><td style="padding:10px 13px;text-align:right;font-weight:bold">{{ amount_due|floatformat:0 }} FCFA</td></tr>
+        <tr><td style="padding:10px 13px;color:#64768b">Montant restant</td><td style="padding:10px 13px;text-align:right;font-weight:bold">{{ amount_due|montant }} FCFA</td></tr>
         <tr><td style="padding:10px 13px;color:#64768b">Échéance</td><td style="padding:10px 13px;text-align:right;font-weight:bold">{{ invoice.due_at|date:"d/m/Y" }}</td></tr>
       </table>
       {% if days_late %}<p style="color:#a33c32">Cette facture est échue depuis {{ days_late }} jour{{ days_late|pluralize }}.</p>{% endif %}

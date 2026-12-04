@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
     <link rel="stylesheet" href="{% static 'core/reports.css' %}">
     <link rel="stylesheet" href="{% static 'core/previsions.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=30">
 </head>
 <body>
 {% include 'core/_app_sidebar.html' with active_menu='forecast' %}
@@ -45,7 +45,7 @@
             {% if solde_actuel != None %}
                 <div class="forecast-balance">
                     <span>Solde calculé au {{ date_aujourd_hui|date:"d/m/Y" }}</span>
-                    <strong>{{ solde_actuel|floatformat:0 }} FCFA</strong>
+                    <strong>{{ solde_actuel|montant }} FCFA</strong>
                     <small>À partir du solde de référence du {{ date_solde_reference|date:"d/m/Y" }} et des transactions enregistrées depuis cette date.</small>
                 </div>
             {% else %}
@@ -56,8 +56,8 @@
             {% endif %}
 
             <div class="forecast-invoice-totals">
-                <article><span>Factures clients ouvertes à recevoir</span><strong>{{ total_factures_clients|floatformat:0 }} FCFA</strong></article>
-                <article><span>Factures fournisseurs ouvertes à payer</span><strong>{{ total_factures_fournisseurs|floatformat:0 }} FCFA</strong></article>
+                <article><span>Factures clients ouvertes à recevoir</span><strong>{{ total_factures_clients|montant }} FCFA</strong></article>
+                <article><span>Factures fournisseurs ouvertes à payer</span><strong>{{ total_factures_fournisseurs|montant }} FCFA</strong></article>
             </div>
 
             <div class="forecast-alert forecast-alert-{{ alerte_prevision.niveau }}" role="status">
@@ -69,8 +69,8 @@
                 {% for periode in periodes %}
                     <div class="forecast-month">
                         <div class="forecast-bars">
-                            <div class="forecast-bar revenue-bar" style="height: {{ periode.recettes_pct }}%;" title="Recettes : {{ periode.recettes|floatformat:0 }} FCFA"></div>
-                            <div class="forecast-bar expense-bar" style="height: {{ periode.depenses_pct }}%;" title="Dépenses : {{ periode.depenses|floatformat:0 }} FCFA"></div>
+                            <div class="forecast-bar revenue-bar" style="height: {{ periode.recettes_pct }}%;" title="Recettes : {{ periode.recettes|montant }} FCFA"></div>
+                            <div class="forecast-bar expense-bar" style="height: {{ periode.depenses_pct }}%;" title="Dépenses : {{ periode.depenses|montant }} FCFA"></div>
                         </div>
                         <span class="forecast-month-label">{{ periode.label }}</span>
                     </div>
@@ -89,12 +89,12 @@
                         {% for periode in periodes %}
                             <tr>
                                 <td><strong>{{ periode.label }}</strong></td>
-                                <td>{{ periode.recettes|floatformat:0 }} FCFA</td>
-                                <td>{{ periode.factures_clients|floatformat:0 }} FCFA{% if periode.nombre_factures_clients %}<br><small>{{ periode.nombre_factures_clients }} facture(s)</small>{% endif %}</td>
-                                <td>{{ periode.depenses|floatformat:0 }} FCFA</td>
-                                <td>{{ periode.factures_fournisseurs|floatformat:0 }} FCFA{% if periode.nombre_factures_fournisseurs %}<br><small>{{ periode.nombre_factures_fournisseurs }} facture(s)</small>{% endif %}</td>
-                                <td class="{% if periode.resultat < 0 %}forecast-negative{% else %}forecast-positive{% endif %}">{{ periode.resultat|floatformat:0 }} FCFA</td>
-                                {% if solde_actuel != None %}<td class="{% if periode.solde_fin < 0 %}forecast-negative{% else %}forecast-positive{% endif %}">{{ periode.solde_fin|floatformat:0 }} FCFA</td>{% endif %}
+                                <td>{{ periode.recettes|montant }} FCFA</td>
+                                <td>{{ periode.factures_clients|montant }} FCFA{% if periode.nombre_factures_clients %}<br><small>{{ periode.nombre_factures_clients }} facture(s)</small>{% endif %}</td>
+                                <td>{{ periode.depenses|montant }} FCFA</td>
+                                <td>{{ periode.factures_fournisseurs|montant }} FCFA{% if periode.nombre_factures_fournisseurs %}<br><small>{{ periode.nombre_factures_fournisseurs }} facture(s)</small>{% endif %}</td>
+                                <td class="{% if periode.resultat < 0 %}forecast-negative{% else %}forecast-positive{% endif %}">{{ periode.resultat|montant }} FCFA</td>
+                                {% if solde_actuel != None %}<td class="{% if periode.solde_fin < 0 %}forecast-negative{% else %}forecast-positive{% endif %}">{{ periode.solde_fin|montant }} FCFA</td>{% endif %}
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -114,8 +114,8 @@
             <section class="report-card forecast-card forecast-due-card">
                 <div class="forecast-intro"><div><p class="eyebrow">ÉCHÉANCES SUR SIX MOIS</p><h3>Factures ouvertes prises en compte</h3></div></div>
                 <div class="forecast-due-grid">
-                    {% if echeances_clients %}<div><h4>À recevoir des clients</h4><div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>Échéance</th><th>Client · facture</th><th>Solde</th></tr></thead><tbody>{% for ligne in echeances_clients %}<tr><td>{{ ligne.date|date:"d/m/Y" }}{% if ligne.en_retard %}<br><span class="forecast-due-tag">En retard</span>{% endif %}</td><td>{{ ligne.nom }}<br><small>{{ ligne.numero }}</small></td><td>{{ ligne.montant|floatformat:0 }} FCFA</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
-                    {% if echeances_fournisseurs %}<div><h4>À payer aux fournisseurs</h4><div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>Échéance</th><th>Fournisseur · facture</th><th>Solde</th></tr></thead><tbody>{% for ligne in echeances_fournisseurs %}<tr><td>{{ ligne.date|date:"d/m/Y" }}{% if ligne.en_retard %}<br><span class="forecast-due-tag">En retard</span>{% endif %}</td><td>{{ ligne.nom }}<br><small>{{ ligne.numero }}</small></td><td>{{ ligne.montant|floatformat:0 }} FCFA</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+                    {% if echeances_clients %}<div><h4>À recevoir des clients</h4><div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>Échéance</th><th>Client · facture</th><th>Solde</th></tr></thead><tbody>{% for ligne in echeances_clients %}<tr><td>{{ ligne.date|date:"d/m/Y" }}{% if ligne.en_retard %}<br><span class="forecast-due-tag">En retard</span>{% endif %}</td><td>{{ ligne.nom }}<br><small>{{ ligne.numero }}</small></td><td>{{ ligne.montant|montant }} FCFA</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+                    {% if echeances_fournisseurs %}<div><h4>À payer aux fournisseurs</h4><div class="forecast-table-wrap"><table class="forecast-table"><thead><tr><th>Échéance</th><th>Fournisseur · facture</th><th>Solde</th></tr></thead><tbody>{% for ligne in echeances_fournisseurs %}<tr><td>{{ ligne.date|date:"d/m/Y" }}{% if ligne.en_retard %}<br><span class="forecast-due-tag">En retard</span>{% endif %}</td><td>{{ ligne.nom }}<br><small>{{ ligne.numero }}</small></td><td>{{ ligne.montant|montant }} FCFA</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
                 </div>
             </section>
         {% endif %}

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FINPILOT — Clients et factures</title>
     <link rel="stylesheet" href="{% static 'core/style.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'core/app_polish.css' %}?v=30">
     <link rel="stylesheet" href="{% static 'core/ventes.css' %}?v=4">
 </head>
 <body>
@@ -25,7 +25,7 @@
         <section class="sales-summary" aria-label="Synthèse des factures">
             <article><span>Clients</span><strong>{{ nombre_clients }}</strong><small>dans ton espace</small></article>
             <article><span>Factures émises</span><strong>{{ nombre_factures }}</strong><small>dans ton espace</small></article>
-            <article><span>À encaisser</span><strong>{{ solde_factures|floatformat:0 }} FCFA</strong><small>solde des factures suivies</small></article>
+            <article><span>À encaisser</span><strong>{{ solde_factures|montant }} FCFA</strong><small>solde des factures suivies</small></article>
             <article><span>En retard</span><strong>{{ factures_en_retard }}</strong><small>factures avec échéance dépassée</small></article>
         </section>
 
@@ -35,10 +35,10 @@
                 <span class="sales-secondary">Solde restant par échéance</span>
             </div>
             <div class="aging-grid">
-                <article><span>À échéance</span><strong>{{ anciennete_creances.a_echeance|floatformat:0 }} FCFA</strong></article>
-                <article><span>1 à 30 jours de retard</span><strong>{{ anciennete_creances.retard_1_30|floatformat:0 }} FCFA</strong></article>
-                <article><span>31 à 60 jours</span><strong>{{ anciennete_creances.retard_31_60|floatformat:0 }} FCFA</strong></article>
-                <article class="aging-critical"><span>Plus de 60 jours</span><strong>{{ anciennete_creances.retard_plus_60|floatformat:0 }} FCFA</strong></article>
+                <article><span>À échéance</span><strong>{{ anciennete_creances.a_echeance|montant }} FCFA</strong></article>
+                <article><span>1 à 30 jours de retard</span><strong>{{ anciennete_creances.retard_1_30|montant }} FCFA</strong></article>
+                <article><span>31 à 60 jours</span><strong>{{ anciennete_creances.retard_31_60|montant }} FCFA</strong></article>
+                <article class="aging-critical"><span>Plus de 60 jours</span><strong>{{ anciennete_creances.retard_plus_60|montant }} FCFA</strong></article>
             </div>
         </section>
 
@@ -46,7 +46,7 @@
             <section class="sales-notice">Ton rôle permet de consulter les clients et les factures sans les modifier.</section>
         {% else %}
             <section class="sales-forms" aria-label="Créer ou enregistrer">
-    <details class="sales-card sales-form-disclosure" {% if customer_form.errors %}open{% endif %}>
+    <details class="sales-card sales-form-disclosure" data-modal data-modal-button="Nouveau client" {% if customer_form.errors %}open{% endif %}>
         <summary class="sales-form-summary">
             <p class="eyebrow">CARNET CLIENT</p>
             <h3>Ajouter un client</h3>
@@ -59,7 +59,7 @@
         </form>
     </details>
 
-    <details class="sales-card sales-form-disclosure" {% if invoice_form.errors %}open{% endif %}>
+    <details class="sales-card sales-form-disclosure" data-modal data-modal-primary data-modal-button="Nouvelle facture" {% if invoice_form.errors %}open{% endif %}>
         <summary class="sales-form-summary">
             <p class="eyebrow">VENTE</p>
             <h3>Créer une facture</h3>
@@ -76,7 +76,7 @@
         {% endif %}
     </details>
 
-    <details class="sales-card sales-form-disclosure" {% if payment_form.errors %}open{% endif %}>
+    <details class="sales-card sales-form-disclosure" data-modal data-modal-button="Nouvel encaissement" {% if payment_form.errors %}open{% endif %}>
         <summary class="sales-form-summary">
             <p class="eyebrow">TRÉSORERIE</p>
             <h3>Enregistrer un encaissement</h3>
@@ -95,7 +95,6 @@
 
         <section class="sales-card sales-table-card">
             <div class="sales-heading"><div><p class="eyebrow">SUIVI COMMERCIAL</p><h3>Factures récentes</h3></div></div>
-            <p class="sales-help">Le mode « E-mail » envoie le rappel au client. En mode local, le message apparaît dans le terminal du serveur sans être transmis. WhatsApp, téléphone et autre servent à enregistrer une relance effectuée en dehors de FINPILOT.</p>
             <form class="invoice-filters" method="get">
                 <label>Recherche
                     <input type="search" name="q" value="{{ recherche_factures }}" placeholder="N° facture, client, description">
@@ -115,24 +114,36 @@
             </form>
             {% if factures %}
                 <div class="sales-table-wrap"><table>
-                    <thead><tr><th>Facture</th><th>Client</th><th>Émise le</th><th>Échéance</th><th>Total</th><th>Encaissé</th><th>Reste</th><th>Statut</th><th>Document</th><th>Relance</th>{% if peut_modifier_factures_clients %}<th>Action</th>{% endif %}</tr></thead>
+                    <thead><tr><th>Facture</th><th>Client</th><th>Émise le</th><th>Échéance</th><th>Total</th><th>Encaissé</th><th>Reste</th><th>Statut</th><th class="col-actions">Actions</th></tr></thead>
                     <tbody>{% for facture in factures %}
                         <tr>
                             <td><strong>{{ facture.number }}</strong><br><span class="sales-secondary">{{ facture.description }}</span></td>
                             <td><a class="sales-contact-link" href="{% url 'fiche_client' facture.customer.id %}">{{ facture.customer.name }}</a></td>
                             <td>{{ facture.issued_at|date:"d/m/Y" }}</td>
                             <td>{{ facture.due_at|date:"d/m/Y" }}</td>
-                            <td>{{ facture.amount|floatformat:0 }} FCFA</td>
-                            <td>{{ facture.total_encaisse|floatformat:0 }} FCFA</td>
-                            <td><strong>{{ facture.reste_a_encaisser|floatformat:0 }} FCFA</strong></td>
+                            <td>{{ facture.amount|montant }} FCFA</td>
+                            <td>{{ facture.total_encaisse|montant }} FCFA</td>
+                            <td><strong>{{ facture.reste_a_encaisser|montant }} FCFA</strong></td>
                             <td><span class="sales-status {% if facture.statut_affiche == 'Payée' %}is-paid{% elif facture.statut_affiche == 'En retard' %}is-late{% elif facture.statut_affiche == 'Partiellement payée' %}is-partial{% endif %}">{{ facture.statut_affiche }}</span></td>
-                            <td><a class="sales-edit-link" href="{% url 'imprimer_facture_client' facture.id %}">Voir / imprimer</a></td>
-                            <td>{% if facture.reste_a_encaisser > 0 %}
-                                <button class="sales-copy-button" type="button" data-copy-message="{% if facture.due_at < aujourd_hui %}Bonjour {{ facture.customer.name|escape }}, sauf erreur de notre part, la facture {{ facture.number|escape }} d’un montant restant de {{ facture.reste_a_encaisser|floatformat:0 }} FCFA est échue depuis le {{ facture.due_at|date:'d/m/Y' }}. Peux-tu nous confirmer la date prévue de règlement ? Merci.{% else %}Bonjour {{ facture.customer.name|escape }}, petit rappel concernant la facture {{ facture.number|escape }}, d’un montant restant de {{ facture.reste_a_encaisser|floatformat:0 }} FCFA, à régler au plus tard le {{ facture.due_at|date:'d/m/Y' }}. Peux-tu nous confirmer la date prévue de règlement ? Merci.{% endif %}">Copier la relance</button>
-                                {% if peut_modifier_factures_clients %}<form class="reminder-record-form" method="post">{% csrf_token %}<input type="hidden" name="action" value="relance"><input type="hidden" name="invoice_id" value="{{ facture.id }}"><select name="mode_relance" aria-label="Mode de relance" required><option value="">Mode…</option><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option><option value="phone">Téléphone</option><option value="other">Autre</option></select><button type="submit">Envoyer / noter</button></form>{% endif %}
-                                {% if facture.derniere_relance %}<span class="sales-secondary reminder-last-sent">Dernière relance : {{ facture.derniere_relance.sent_at|date:"d/m/Y H:i" }}</span>{% endif %}
-                            {% else %}<span class="sales-secondary">Aucun solde</span>{% endif %}</td>
-                            {% if peut_modifier_factures_clients %}<td>{% if facture.reste_a_encaisser > 0 %}<a class="sales-edit-link" href="{% url 'modifier_facture_client' facture.id %}">Modifier</a>{% else %}<span class="sales-secondary">Verrouillée</span>{% endif %}</td>{% endif %}
+                            <td class="col-actions"><div class="row-actions">
+                                <a class="row-action" href="{% url 'imprimer_facture_client' facture.id %}">Voir</a>
+                                {% if peut_modifier_factures_clients and facture.reste_a_encaisser > 0 %}<a class="row-action" href="{% url 'modifier_facture_client' facture.id %}">Modifier</a>{% endif %}
+                                {% if facture.reste_a_encaisser > 0 %}
+                                    <div class="relance-panel" data-modal data-modal-inline data-modal-compact data-modal-eyebrow="RELANCE · {{ facture.number }}" data-modal-title="Relancer {{ facture.customer.name }}" data-modal-button="Relancer">
+                                        <p class="relance-amount">Reste à encaisser : <strong>{{ facture.reste_a_encaisser|montant }} FCFA</strong> · échéance le {{ facture.due_at|date:"d/m/Y" }}</p>
+                                        <blockquote class="relance-message">{% if facture.due_at < aujourd_hui %}Bonjour {{ facture.customer.name }}, sauf erreur de notre part, la facture {{ facture.number }} d’un montant restant de {{ facture.reste_a_encaisser|montant }} FCFA est échue depuis le {{ facture.due_at|date:'d/m/Y' }}. Peux-tu nous confirmer la date prévue de règlement ? Merci.{% else %}Bonjour {{ facture.customer.name }}, petit rappel concernant la facture {{ facture.number }}, d’un montant restant de {{ facture.reste_a_encaisser|montant }} FCFA, à régler au plus tard le {{ facture.due_at|date:'d/m/Y' }}. Peux-tu nous confirmer la date prévue de règlement ? Merci.{% endif %}</blockquote>
+                                        <button class="sales-copy-button" type="button" data-copy-message="{% if facture.due_at < aujourd_hui %}Bonjour {{ facture.customer.name|escape }}, sauf erreur de notre part, la facture {{ facture.number|escape }} d’un montant restant de {{ facture.reste_a_encaisser|montant }} FCFA est échue depuis le {{ facture.due_at|date:'d/m/Y' }}. Peux-tu nous confirmer la date prévue de règlement ? Merci.{% else %}Bonjour {{ facture.customer.name|escape }}, petit rappel concernant la facture {{ facture.number|escape }}, d’un montant restant de {{ facture.reste_a_encaisser|montant }} FCFA, à régler au plus tard le {{ facture.due_at|date:'d/m/Y' }}. Peux-tu nous confirmer la date prévue de règlement ? Merci.{% endif %}">Copier le message</button>
+                                        {% if peut_modifier_factures_clients %}
+                                            <form class="reminder-record-form" method="post">{% csrf_token %}<input type="hidden" name="action" value="relance"><input type="hidden" name="invoice_id" value="{{ facture.id }}">
+                                                <p><label for="mode-relance-{{ facture.id }}">Mode de relance</label><select id="mode-relance-{{ facture.id }}" name="mode_relance" required><option value="">Choisir…</option><option value="email">E-mail (envoyé au client)</option><option value="whatsapp">WhatsApp</option><option value="phone">Téléphone</option><option value="other">Autre</option></select></p>
+                                                <p class="sales-help">« E-mail » envoie le rappel au client (en local, il s’affiche dans le terminal du serveur). Les autres modes enregistrent une relance faite en dehors de FINPILOT.</p>
+                                                <button type="submit">Envoyer / enregistrer la relance</button>
+                                            </form>
+                                        {% endif %}
+                                        {% if facture.derniere_relance %}<p class="sales-secondary reminder-last-sent">Dernière relance : {{ facture.derniere_relance.sent_at|date:"d/m/Y H:i" }}</p>{% endif %}
+                                    </div>
+                                {% endif %}
+                            </div></td>
                         </tr>
                     {% endfor %}</tbody>
                 </table></div>
@@ -144,7 +155,7 @@
                     </div>
                 </nav>{% endif %}
                 <p class="sales-help">La correction est réservée à la trésorière ou au propriétaire. Après un encaissement partiel, le montant ne peut pas descendre sous la somme déjà reçue. Une facture intégralement payée est verrouillée.</p>
-                <p class="sales-help" id="relance-copy-status" aria-live="polite">Le texte de relance est copié dans le presse-papiers ; vérifie-le avant de l’envoyer.</p>
+                <p class="visually-hidden" id="relance-copy-status" aria-live="polite"></p>
             {% elif nombre_factures %}<p class="sales-empty">Aucune facture ne correspond à ces critères. Modifie la recherche ou réinitialise les filtres.</p>
             {% else %}<p class="sales-empty">Aucune facture pour le moment. Crée une facture pour commencer le suivi des montants à recevoir.</p>{% endif %}
         </section>
@@ -165,7 +176,7 @@
                     <tbody>{% for paiement in encaissements %}<tr>
                         <td>{{ paiement.paid_at|date:"d/m/Y" }}</td><td>{{ paiement.invoice.number }}</td>
                         <td>{{ paiement.invoice.customer.name }}</td><td>{{ paiement.get_mode_paiement_display }}</td>
-                        <td><strong>{{ paiement.amount|floatformat:0 }} FCFA</strong></td>
+                        <td><strong>{{ paiement.amount|montant }} FCFA</strong></td>
                         <td><a class="sales-edit-link" href="{% url 'imprimer_recu_client' paiement.id %}">Imprimer le reçu</a></td>
                     </tr>{% endfor %}</tbody>
                 </table></div>
