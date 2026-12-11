@@ -130,3 +130,36 @@ class MontantsSmartAuditTests(PagesEspaceClientTests):
         reponse = self.client.get(reverse("audit_ai"))
         self.assertContains(reponse, f"Le solde restant est de 700{NBSP}000 FCFA.")
         self.assertNotContains(reponse, "700000.00")
+
+
+class RedirectionSuperAdminTests(TestCase):
+    MOT_DE_PASSE = "Mot-de-passe-test-1"
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        self.superadmin = get_user_model().objects.create_superuser(
+            "admin@finpilot.test", "admin@finpilot.test", self.MOT_DE_PASSE,
+        )
+
+    def test_connexion_envoie_le_superadmin_sur_son_tableau_de_bord(self):
+        reponse = self.client.post(
+            reverse("login"),
+            {"username": "admin@finpilot.test", "password": self.MOT_DE_PASSE},
+            follow=True,
+        )
+        self.assertEqual(reponse.redirect_chain[-1][0], reverse("superadmin_dashboard"))
+        self.assertEqual(reponse.status_code, 200)
+
+    def test_page_client_redirige_le_superadmin_sans_le_deconnecter(self):
+        self.client.force_login(self.superadmin)
+        reponse = self.client.get(reverse("accueil"))
+        self.assertRedirects(reponse, reverse("superadmin_dashboard"))
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_utilisateur_sans_organisation_toujours_deconnecte(self):
+        from django.contrib.auth import get_user_model
+        utilisateur = get_user_model().objects.create_user("seul@finpilot.test", "seul@finpilot.test", self.MOT_DE_PASSE)
+        self.client.force_login(utilisateur)
+        reponse = self.client.get(reverse("accueil"))
+        self.assertRedirects(reponse, reverse("espace_revoque"), fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)

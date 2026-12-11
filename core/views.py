@@ -120,6 +120,10 @@ def abonnement_requis(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
         if not Membership.objects.filter(user=request.user).exists():
+            # Le super-administrateur n'appartient à aucune organisation : il garde
+            # sa session et rejoint son propre tableau de bord.
+            if request.user.is_superuser:
+                return redirect("superadmin_dashboard")
             logout(request)
             return redirect("espace_revoque")
         organisation = organisation_du_membre(request.user)
