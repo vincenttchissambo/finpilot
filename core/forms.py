@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Sum
@@ -8,6 +10,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from core.templatetags.finpilot_format import montant as format_montant
+from core.limitation import LimiteConnexionMixin, adresse_ip, inscription_bloquee
 
 
 LIBELLE_CHOIX_VIDE = "Choisir…"
@@ -151,11 +154,15 @@ class InvoicePaymentForm(NoBrowserAutocompleteMixin, forms.ModelForm):
     def __init__(self, *args, organization=None, **kwargs):
         self.organization = organization
         super().__init__(*args, **kwargs)
-        self.fields["invoice"].queryset = Invoice.objects.filter(
-            organization=organization
-        ).select_related("customer") if organization else Invoice.objects.none()
+        self.fields["invoice"].queryset = (
+            Invoice.objects.filter(organization=organization)
+            .select_related("customer")
+            .annotate(total_paye=Sum("payments__amount"))
+            if organization else Invoice.objects.none()
+        )
         self.fields["invoice"].label_from_instance = lambda invoice: (
-            f"{invoice.number} · {invoice.customer.name} · reste {format_montant(invoice.balance_due)} FCFA"
+            f"{invoice.number} · {invoice.customer.name} · reste "
+            f"{format_montant(max(invoice.amount - (invoice.total_paye or Decimal('0')), Decimal('0')))} FCFA"
         )
 
     def clean(self):
@@ -711,6 +718,21 @@ class InscriptionForm(NoBrowserAutocompleteMixin, forms.Form):
         label="Confirmer le mot de passe",
         widget=forms.PasswordInput,
     )
+    # Piège à robots : un humain ne remplit jamais ce champ, masqué par CSS.
+    site_web = forms.CharField(
+        required=False,
+        label="Site web",
+        widget=forms.TextInput(attrs={
+            "class": "champ-piege",
+            "tabindex": "-1",
+            "autocomplete": "off",
+            "aria-hidden": "true",
+        }),
+    )
+
+    def __init__(self, *args, request=None, **kwargs):
+        self.request = request
+        super().__init__(*args, **kwargs)
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -729,39 +751,15 @@ class InscriptionForm(NoBrowserAutocompleteMixin, forms.Form):
 
     def clean(self):
         donnees = super().clean()
-        mot_de_passe = donnees.get("mot_de_passe")
-        confirmation = donnees.get("confirmation")
+        if self.cleaned_data.get("site_web"):
+            raise ValidationError("Inscription impossible.")
 
-        if mot_de_passe and confirmation and mot_de_passe != confirmation:
-            self.add_error(
-                "confirmation",
-                "Les deux mots de passe ne correspondent pas.",
-            )
-
-        if mot_de_passe:
-            try:
-                password_validation.validate_password(mot_de_passe)
-            except ValidationError as erreur:
-                self.add_error("mot_de_passe", erreur)
-
-        return donnees
-    def clean_email(self):
-        email = self.cleaned_data["email"].strip().lower()
-        User = get_user_model()
-
-        deja_utilise = (
-            User.objects.filter(username__iexact=email).exists()
-            or User.objects.filter(email__iexact=email).exists()
-        )
-        if deja_utilise:
+        ip = adresse_ip(self.request)
+        if inscription_bloquee(ip):
             raise ValidationError(
-                "Un compte utilise déjà cette adresse e-mail."
+                "Trop d’inscriptions depuis cette connexion. Réessaie plus tard."
             )
 
-        return email
-
-    def clean(self):
-        donnees = super().clean()
         mot_de_passe = donnees.get("mot_de_passe")
         confirmation = donnees.get("confirmation")
 
@@ -778,7 +776,9 @@ class InscriptionForm(NoBrowserAutocompleteMixin, forms.Form):
                 self.add_error("mot_de_passe", erreur)
 
         return donnees
-class FinpilotLoginForm(AuthenticationForm):
+
+
+class FinpilotLoginForm(LimiteConnexionMixin, AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].widget.attrs.pop("autofocus", None)

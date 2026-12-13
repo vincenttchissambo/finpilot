@@ -33,7 +33,10 @@
 
             {% if form.errors %}
                 <div class="login-error" role="alert">
-                    Adresse e-mail ou mot de passe incorrect. Vérifiez vos identifiants puis réessayez.
+                    {% for field in form %}
+                        {% for error in field.errors %}{{ error }} {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}{{ error }} {% endfor %}
                 </div>
             {% endif %}
 
@@ -72,7 +75,7 @@
             </p>
         </aside>
     </main>
-    <script>
+    <script nonce="{{ csp_nonce }}">
     const emailField = document.querySelector('input[name="username"]');
     if (emailField) {
         emailField.removeAttribute("autofocus");
@@ -81,6 +84,6 @@
         }
     }
 </script>
-    <script src="{% static 'core/password_toggle.js' %}"></script>
+    <script src="{% static 'core/password_toggle.js' %}" nonce="{{ csp_nonce }}"></script>
 </body>
 </html>

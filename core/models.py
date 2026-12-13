@@ -351,8 +351,31 @@ class AnomalyAlert(models.Model):
         related_name="anomaly_alerts",
         
     )
-def __str__(self):
+
+    def __str__(self):
         return f"{self.title} — {self.get_status_display()}"
+
+
+class ConnexionEchouee(models.Model):
+    identifiant = models.CharField(max_length=254, db_index=True)
+    adresse_ip = models.GenericIPAddressField(null=True, blank=True, db_index=True)
+    cree_le = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+
+    def __str__(self):
+        return f"{self.identifiant} — {self.cree_le:%Y-%m-%d %H:%M}"
+
+
+class InscriptionRecente(models.Model):
+    adresse_ip = models.GenericIPAddressField(db_index=True)
+    cree_le = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+
+
 class Budget(models.Model):
     categorie = models.CharField(max_length=100)
     periode_debut = models.DateField()

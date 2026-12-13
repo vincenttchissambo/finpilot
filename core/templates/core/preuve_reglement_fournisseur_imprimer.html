@@ -34,7 +34,7 @@
 <body>
     <nav class="actions" aria-label="Actions sur l’avis de règlement">
         <a href="{% url 'fournisseurs' %}">Retour aux factures fournisseurs</a>
-        <button type="button" onclick="window.print()">Imprimer / enregistrer en PDF</button>
+        <button type="button" data-imprimer>Imprimer / enregistrer en PDF</button>
     </nav>
     <main class="sheet">
         <header>
@@ -56,5 +56,6 @@
         </section>
         <footer class="footer">{{ organisation.name }} · Avis de règlement {{ paiement.id }}<br>Récapitulatif interne généré depuis le règlement enregistré dans FINPILOT.</footer>
     </main>
+    {% load static %}<script src="{% static 'core/actions.js' %}?v=1" nonce="{{ csp_nonce }}"></script>
 </body>
 </html>

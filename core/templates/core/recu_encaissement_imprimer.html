@@ -34,7 +34,7 @@
 <body>
     <nav class="actions" aria-label="Actions sur le reçu">
         <a href="{% url 'ventes' %}">Retour aux factures clients</a>
-        <button type="button" onclick="window.print()">Imprimer / enregistrer en PDF</button>
+        <button type="button" data-imprimer>Imprimer / enregistrer en PDF</button>
     </nav>
     <main class="sheet">
         <header>
@@ -56,5 +56,6 @@
         </section>
         <footer class="footer">{{ organisation.name }} · Reçu d’encaissement {{ paiement.id }}<br>Document généré depuis FINPILOT à partir de l’encaissement enregistré.</footer>
     </main>
+    {% load static %}<script src="{% static 'core/actions.js' %}?v=1" nonce="{{ csp_nonce }}"></script>
 </body>
 </html>

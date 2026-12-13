@@ -8,7 +8,6 @@ import math
 import smtplib
 import unicodedata
 import zipfile
-from functools import wraps
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
@@ -55,6 +54,16 @@ from .forms import (
     SupplierPaymentForm,
     TransactionForm,
 )
+from .acces import (
+    abonnement_requis,
+    acces_refuse,
+    membre_requis,
+    objet_ou_404,
+    peut_modifier_les_donnees,
+    reponse_fichier,
+    superadmin_requis,
+)
+from .limitation import adresse_ip, enregistrer_inscription
 from .models import (
     ActivityLog,
     AnomalyAlert,
@@ -114,36 +123,6 @@ def health_check(request):
     except DatabaseError:
         return JsonResponse({"status": "unavailable"}, status=503)
     return JsonResponse({"status": "ok"})
-
-
-def abonnement_requis(view_func):
-    @wraps(view_func)
-    def wrapper(request, *args, **kwargs):
-        if not Membership.objects.filter(user=request.user).exists():
-            # Le super-administrateur n'appartient à aucune organisation : il garde
-            # sa session et rejoint son propre tableau de bord.
-            if request.user.is_superuser:
-                return redirect("superadmin_dashboard")
-            logout(request)
-            return redirect("espace_revoque")
-        organisation = organisation_du_membre(request.user)
-        statut = organisation.subscription.refresh_status()
-        if statut not in (Subscription.Status.TRIAL, Subscription.Status.ACTIVE):
-            return redirect("abonnement_expire")
-        return view_func(request, *args, **kwargs)
-
-    return wrapper
-
-
-def peut_modifier_les_donnees(user):
-    return Membership.objects.filter(
-        user=user,
-        role__in=(Membership.Role.OWNER, Membership.Role.ADMIN, Membership.Role.TREASURER),
-    ).exists()
-
-
-def acces_refuse(request):
-    return render(request, "core/permission_refusee.html", status=403)
 
 
 def suivre_rythme_objectif(debut, fin, aujourd_hui, cible, reel, est_plafond=False):
@@ -791,7 +770,7 @@ def transactions_recurrentes(request):
     if request.method == "GET" and request.GET.get("modifier"):
         if not peut_modifier:
             return acces_refuse(request)
-        regle_a_modifier = get_object_or_404(
+        regle_a_modifier = objet_ou_404(
             RecurringTransaction,
             pk=request.GET.get("modifier"),
             organization=organisation,
@@ -818,7 +797,7 @@ def transactions_recurrentes(request):
                 return redirect("transactions_recurrentes")
 
         elif action == "modifier":
-            regle_a_modifier = get_object_or_404(
+            regle_a_modifier = objet_ou_404(
                 RecurringTransaction,
                 pk=request.POST.get("regle_id"),
                 organization=organisation,
@@ -891,7 +870,7 @@ def transactions_recurrentes(request):
             )
 
         elif action in {"basculer", "supprimer"}:
-            regle = get_object_or_404(
+            regle = objet_ou_404(
                 RecurringTransaction,
                 pk=request.POST.get("regle_id"),
                 organization=organisation,
@@ -1030,17 +1009,9 @@ def telecharger_justificatif(request, pk):
         pk=pk,
         organization=organisation,
     )
-    if not operation.justificatif:
-        return HttpResponse(status=404)
-    try:
-        fichier = operation.justificatif.open("rb")
-    except OSError:
-        return HttpResponse(status=404)
-    return FileResponse(
-        fichier,
-        as_attachment=True,
-        filename=Path(operation.justificatif.name).name,
-    )
+    return reponse_fichier(operation.justificatif)
+
+
 def actualiser_alertes_budget(organisation):
     codes_regles_budget = ("DEPASSEMENT_BUDGET", "BUDGET_PROCHE_PLAFOND")
 
@@ -1241,7 +1212,7 @@ def audit_ai(request):
     if request.method == "POST":
         if not peut_modifier_les_donnees(request.user):
             return acces_refuse(request)
-        alerte = get_object_or_404(
+        alerte = objet_ou_404(
             AnomalyAlert,
             pk=request.POST.get("alert_id"),
             rule_code__in=codes_regles,
@@ -1259,7 +1230,7 @@ def audit_ai(request):
     AnomalyAlert.objects.filter(
         rule_code__in=codes_regles,
         organization=organisation,
-    ).update(active=False),
+    ).update(active=False)
 
     # Contrôle 1 : transactions potentiellement en double
     groupes = defaultdict(list)
@@ -2619,14 +2590,14 @@ def rapprochement(request):
                         else:
                             return redirect(f"{reverse('rapprochement')}?releve={releve.id}")
         elif action in {"rapprocher", "ignorer", "reactiver", "dissocier"}:
-            ligne_action = get_object_or_404(
+            ligne_action = objet_ou_404(
                 BankStatementLine.objects.select_related("statement", "transaction"),
                 pk=request.POST.get("ligne_id"),
                 statement__organization=organisation,
             )
             if action == "rapprocher":
                 transaction_id = request.POST.get("transaction_id")
-                operation = get_object_or_404(
+                operation = objet_ou_404(
                     Transaction, pk=transaction_id, organization=organisation,
                 )
                 if operation.type != ligne_action.operation_type or operation.montant != ligne_action.absolute_amount:
@@ -3195,7 +3166,7 @@ def ventes(request):
         elif action == "relance":
             if membership.role not in (Membership.Role.OWNER, Membership.Role.TREASURER):
                 return acces_refuse(request)
-            facture = get_object_or_404(
+            facture = objet_ou_404(
                 Invoice.objects.filter(organization=organisation),
                 pk=request.POST.get("invoice_id"),
             )
@@ -3467,14 +3438,11 @@ def imprimer_facture_fournisseur(request, pk):
 def telecharger_justificatif_facture_fournisseur(request, pk):
     organisation = organisation_du_membre(request.user)
     facture = get_object_or_404(
-        SupplierBill.objects.filter(organization=organisation).exclude(justificatif=""),
+        SupplierBill,
         pk=pk,
+        organization=organisation,
     )
-    return FileResponse(
-        facture.justificatif.open("rb"),
-        as_attachment=True,
-        filename=Path(facture.justificatif.name).name,
-    )
+    return reponse_fichier(facture.justificatif)
 
 
 @login_required
@@ -3858,10 +3826,8 @@ def organisation_du_membre(user):
 
 
 @login_required
+@membre_requis
 def abonnement_expire(request):
-    if not Membership.objects.filter(user=request.user).exists():
-        logout(request)
-        return redirect("espace_revoque")
     organisation = organisation_du_membre(request.user)
     abonnement = organisation.subscription
     if abonnement.status in (Subscription.Status.TRIAL, Subscription.Status.ACTIVE):
@@ -3980,11 +3946,13 @@ def parametres_organisation(request):
                         f"{reverse('parametres_organisation')}?invitation={invitation.id}&invitation_email={statut_email}"
                     )
         elif action == "annuler_invitation":
-            invitation = OrganizationInvitation.objects.filter(
+            invitation = objet_ou_404(
+                OrganizationInvitation.objects.filter(
+                    organization=organisation,
+                    accepted_at__isnull=True,
+                ),
                 pk=request.POST.get("invitation_id"),
-                organization=organisation,
-                accepted_at__isnull=True,
-            ).first()
+            )
             if invitation:
                 email_invite = invitation.email
                 invitation.delete()
@@ -3998,7 +3966,7 @@ def parametres_organisation(request):
                 f"{reverse('parametres_organisation')}?invitation_retiree=1"
             )
         elif action == "modifier_role_membre":
-            membre = get_object_or_404(
+            membre = objet_ou_404(
                 Membership,
                 pk=request.POST.get("membership_id"),
                 organization=organisation,
@@ -4029,7 +3997,7 @@ def parametres_organisation(request):
                 f"{reverse('parametres_organisation')}?membre_modifie=1"
             )
         elif action == "retirer_membre":
-            membre = get_object_or_404(
+            membre = objet_ou_404(
                 Membership,
                 pk=request.POST.get("membership_id"),
                 organization=organisation,
@@ -4153,6 +4121,7 @@ def parametres_organisation(request):
 
 
 @login_required
+@membre_requis
 def exporter_donnees_organisation(request):
     membership = get_object_or_404(
         Membership.objects.select_related("organization"),
@@ -4540,7 +4509,7 @@ def inscription(request):
     if request.user.is_authenticated:
         return redirect("accueil")
 
-    form = InscriptionForm(request.POST or None)
+    form = InscriptionForm(request.POST or None, request=request)
 
     if form.is_valid():
         donnees = form.cleaned_data
@@ -4567,6 +4536,7 @@ def inscription(request):
                 "organisation_creee",
                 f"A créé l’espace « {organisation.name} ».",
             )
+            enregistrer_inscription(adresse_ip(request))
 
         login(request, utilisateur)
         return redirect("accueil")
@@ -4718,12 +4688,9 @@ def journal_activite(request):
 
 
 @login_required
+@membre_requis
 def support(request):
-    membership = Membership.objects.select_related("organization").filter(
-        user=request.user
-    ).first()
-    if membership is None:
-        return redirect("espace_revoque")
+    membership = Membership.objects.select_related("organization").get(user=request.user)
 
     if request.method == "GET":
         SupportTicketMessage.objects.filter(
@@ -4754,7 +4721,7 @@ def support(request):
                 messages.success(request, "Ta demande a été envoyée à l’assistance FINPILOT.")
                 return redirect("support")
         elif action == "repondre_demande":
-            ticket = get_object_or_404(
+            ticket = objet_ou_404(
                 SupportTicket,
                 pk=request.POST.get("ticket_id"),
                 organization=membership.organization,
@@ -4787,11 +4754,8 @@ def support(request):
     })
 
 
-@login_required
+@superadmin_requis
 def superadmin_support(request):
-    if not request.user.is_superuser:
-        return HttpResponseForbidden("Accès réservé au super-administrateur.")
-
     if request.method == "GET":
         SupportTicketMessage.objects.filter(
             sender=SupportTicketMessage.Sender.USER,
@@ -4799,7 +4763,7 @@ def superadmin_support(request):
         ).update(read_by_support=True)
 
     if request.method == "POST" and request.POST.get("action") == "repondre_ticket":
-        ticket = get_object_or_404(SupportTicket, pk=request.POST.get("ticket_id"))
+        ticket = objet_ou_404(SupportTicket, pk=request.POST.get("ticket_id"))
         nouveau_statut = request.POST.get("status", "")
         texte_reponse = request.POST.get("response", "").strip()
         if nouveau_statut not in SupportTicket.Status.values:
@@ -4842,11 +4806,8 @@ def superadmin_support(request):
     })
 
 
-@login_required
+@superadmin_requis
 def superadmin_dashboard(request):
-    if not request.user.is_superuser:
-        return HttpResponseForbidden("Accès réservé au super-administrateur.")
-
     utilisateur_model = get_user_model()
     maintenant = timezone.now()
     aujourd_hui = timezone.localdate()
@@ -5077,11 +5038,8 @@ def superadmin_dashboard(request):
     })
 
 
-@login_required
+@superadmin_requis
 def superadmin_utilisateurs(request):
-    if not request.user.is_superuser:
-        return HttpResponseForbidden("Accès réservé au super-administrateur.")
-
     utilisateur_model = get_user_model()
     recherche = request.GET.get("q", "").strip()
     statut = request.GET.get("statut", "")
@@ -5110,11 +5068,8 @@ def superadmin_utilisateurs(request):
     })
 
 
-@login_required
+@superadmin_requis
 def superadmin_organisations(request):
-    if not request.user.is_superuser:
-        return HttpResponseForbidden("Accès réservé au super-administrateur.")
-
     recherche = request.GET.get("q", "").strip()
     organisations = Organization.objects.annotate(
         nombre_membres=Count("memberships", distinct=True)
@@ -5156,11 +5111,8 @@ def superadmin_organisations(request):
     })
 
 
-@login_required
+@superadmin_requis
 def superadmin_abonnements(request):
-    if not request.user.is_superuser:
-        return HttpResponseForbidden("Accès réservé au super-administrateur.")
-
     recherche = request.GET.get("q", "").strip()
     statut = request.GET.get("statut", "")
     abonnements = Subscription.objects.select_related("organization").order_by("-created_at")

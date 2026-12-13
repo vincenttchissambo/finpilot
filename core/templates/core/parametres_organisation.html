@@ -187,7 +187,7 @@
                                         </select>
                                         <button type="submit">Enregistrer</button>
                                     </form>
-                                    <form method="post" onsubmit="return confirm('Retirer ce membre de l’espace ?');">
+                                    <form method="post" data-confirmer="Retirer ce membre de l’espace ?">
                                         {% csrf_token %}
                                         <input type="hidden" name="action" value="retirer_membre">
                                         <input type="hidden" name="membership_id" value="{{ membre.id }}">
@@ -275,7 +275,7 @@
             {% endif %}
         </div>
     </main>
-    <script>
+    <script nonce="{{ csp_nonce }}">
         document.querySelectorAll("[data-copy-target]").forEach((button) => {
             button.addEventListener("click", async () => {
                 const field = document.getElementById(button.dataset.copyTarget);
@@ -290,6 +290,6 @@
             });
         });
     </script>
-    <script src="{% static 'core/password_toggle.js' %}"></script>
+    <script src="{% static 'core/password_toggle.js' %}" nonce="{{ csp_nonce }}"></script>
 </body>
 </html>

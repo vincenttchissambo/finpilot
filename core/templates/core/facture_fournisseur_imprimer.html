@@ -44,7 +44,7 @@
 <body>
     <nav class="actions" aria-label="Actions sur la facture">
         <a href="{% url 'fournisseurs' %}">Retour aux factures fournisseurs</a>
-        <button type="button" onclick="window.print()">Imprimer / enregistrer en PDF</button>
+        <button type="button" data-imprimer>Imprimer / enregistrer en PDF</button>
     </nav>
 
     <main class="sheet">
@@ -108,5 +108,6 @@
             Utilise la fonction d’impression du navigateur pour enregistrer cette fiche au format PDF.
         </footer>
     </main>
+    {% load static %}<script src="{% static 'core/actions.js' %}?v=1" nonce="{{ csp_nonce }}"></script>
 </body>
 </html>

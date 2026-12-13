@@ -114,6 +114,15 @@
             color: #245382;
             font-weight: 700;
         }
+
+        /* Champ piège anti-robot : hors écran, jamais vu par un humain. */
+        .champ-piege {
+            position: absolute !important;
+            left: -9999px !important;
+            width: 1px !important;
+            height: 1px !important;
+            overflow: hidden !important;
+        }
     </style>
 </head>
 <body>
@@ -139,13 +148,20 @@
             {% csrf_token %}
 
             {% for field in form %}
-                <div class="field">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
-                    {% for error in field.errors %}
-                        <p class="error">{{ error }}</p>
-                    {% endfor %}
-                </div>
+                {% if field.name == "site_web" %}
+                    <div class="champ-piege" aria-hidden="true">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% else %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <p class="error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
             {% endfor %}
 
             {% for error in form.non_field_errors %}
@@ -160,6 +176,6 @@
             <a href="{% url 'login' %}">Se connecter</a>
         </p>
     </main>
-    <script src="{% static 'core/password_toggle.js' %}"></script>
+    <script src="{% static 'core/password_toggle.js' %}" nonce="{{ csp_nonce }}"></script>
 </body>
 </html>

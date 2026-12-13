@@ -35,6 +35,6 @@
             <button type="submit">Créer mon compte et rejoindre l’espace</button>
         </form>
     </main>
-    <script src="{% static 'core/password_toggle.js' %}"></script>
+    <script src="{% static 'core/password_toggle.js' %}" nonce="{{ csp_nonce }}"></script>
 </body>
 </html>

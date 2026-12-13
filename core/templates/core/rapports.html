@@ -39,7 +39,7 @@
             <div class="reports-header-actions">
                 <a class="report-secondary" href="{% url 'previsions_tresorerie' %}">Voir les prévisions</a>
                 <a class="report-export" href="{% url 'rapports' %}?month={{ mois_numero }}&year={{ annee }}&export=csv">Télécharger le rapport CSV</a>
-                <button class="report-print" type="button" onclick="window.print()">Imprimer / PDF</button>
+                <button class="report-print" type="button" data-imprimer>Imprimer / PDF</button>
             </div>
         </header>
 

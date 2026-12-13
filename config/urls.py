@@ -7,14 +7,16 @@ from core.forms import FinpilotLoginForm
 urlpatterns = [
     path("admin/", admin.site.urls),
     path(
-    "accounts/login/",
-    auth_views.LoginView.as_view(
-        template_name="registration/login.html",
-        authentication_form=FinpilotLoginForm,
+        "accounts/login/",
+        auth_views.LoginView.as_view(
+            template_name="registration/login.html",
+            authentication_form=FinpilotLoginForm,
+        ),
+        name="login",
     ),
-    name="login",
-),
-    path("accounts/", include("django.contrib.auth.urls")),
+    # Les autres parcours d'authentification sont définis dans core/urls.py ;
+    # seule la déconnexion est conservée ici.
+    path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     re_path(r"^$", core_views.site_public, name="site_public"),
     path("", include("core.urls")),
 ]

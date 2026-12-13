@@ -1,4 +1,7 @@
 from django.contrib import admin
+from django.contrib.admin.forms import AdminAuthenticationForm
+
+from .limitation import LimiteConnexionMixin
 from .models import (
     ActivityLog,
     AnomalyAlert,
@@ -115,3 +118,10 @@ class OrganizationInvitationAdmin(admin.ModelAdmin):
     list_filter = ("role", "organization")
     search_fields = ("email", "organization__name")
     readonly_fields = ("token", "created_at", "accepted_at")
+
+
+class FinpilotAdminLoginForm(LimiteConnexionMixin, AdminAuthenticationForm):
+    """Formulaire de connexion /admin/ soumis à la même limite que le site."""
+
+
+admin.site.login_form = FinpilotAdminLoginForm

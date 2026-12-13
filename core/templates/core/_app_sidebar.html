@@ -42,10 +42,11 @@
         <button type="submit"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Se déconnecter</span></button>
     </form>
 </aside>
-{% load static %}<script src="{% static 'core/file_drop.js' %}?v=2" defer></script>
-<script src="{% static 'core/form_modals.js' %}?v=2" defer></script>
-<script src="{% static 'core/responsive_tables.js' %}?v=2" defer></script>
-<script>
+{% load static %}<script src="{% static 'core/file_drop.js' %}?v=2" defer nonce="{{ csp_nonce }}"></script>
+<script src="{% static 'core/form_modals.js' %}?v=2" defer nonce="{{ csp_nonce }}"></script>
+<script src="{% static 'core/responsive_tables.js' %}?v=2" defer nonce="{{ csp_nonce }}"></script>
+<script src="{% static 'core/actions.js' %}?v=1" defer nonce="{{ csp_nonce }}"></script>
+<script nonce="{{ csp_nonce }}">
     (() => {
         // La navigation garde sa position de défilement d'une page à l'autre.
         const nav = document.getElementById('main-navigation');

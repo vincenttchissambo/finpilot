@@ -183,7 +183,7 @@
             {% else %}<p class="sales-empty">Les encaissements saisis apparaîtront ici.</p>{% endif %}
         </section>
     </main>
-    <script>
+    <script nonce="{{ csp_nonce }}">
         document.querySelectorAll("[data-copy-message]").forEach((button) => {
             button.addEventListener("click", async () => {
                 const message = button.dataset.copyMessage;

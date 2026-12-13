@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,7 +30,7 @@ def env_bool(name, default=False):
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
-DEBUG = env_bool("DJANGO_DEBUG", default=True)
+DEBUG = env_bool("DJANGO_DEBUG", default=False)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY and DEBUG:
     # Clé réservée au développement local ; ne jamais la réutiliser en production.
@@ -63,6 +64,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -81,6 +83,7 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
+                'django.template.context_processors.csp',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.support_notifications',
@@ -124,6 +127,9 @@ if _database_engine in {"postgres", "postgresql"}:
             "PORT": _database_port,
             "CONN_MAX_AGE": int(os.environ.get("DJANGO_DB_CONN_MAX_AGE", "60")),
             "CONN_HEALTH_CHECKS": True,
+            # Le pooler Supabase en mode transaction ne supporte pas les
+            # curseurs côté serveur utilisés par les itérations Django.
+            "DISABLE_SERVER_SIDE_CURSORS": True,
             "OPTIONS": {
                 "sslmode": os.environ.get(
                     "DJANGO_DB_SSLMODE", "require" if not DEBUG else "prefer"
@@ -185,6 +191,65 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Stockage des fichiers envoyés : S3 (Supabase Storage) en production, disque
+# en développement local.
+_bucket = os.environ.get("DJANGO_STORAGE_BUCKET", "").strip()
+if _bucket:
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": _bucket,
+                "endpoint_url": os.environ.get("DJANGO_STORAGE_ENDPOINT_URL", ""),
+                "region_name": os.environ.get("DJANGO_STORAGE_REGION", ""),
+                "access_key": os.environ.get("DJANGO_STORAGE_ACCESS_KEY", ""),
+                "secret_key": os.environ.get("DJANGO_STORAGE_SECRET_KEY", ""),
+                "querystring_auth": True,
+                "file_overwrite": False,
+                "default_acl": None,
+                "location": "",
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
+else:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
+
+
+# Limites de sécurité (surchargeables par variables d'environnement).
+def env_int(name, default):
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+
+FINPILOT_CONNEXION_MAX_ECHECS = env_int("FINPILOT_CONNEXION_MAX_ECHECS", 5)
+FINPILOT_CONNEXION_MAX_ECHECS_IP = env_int("FINPILOT_CONNEXION_MAX_ECHECS_IP", 20)
+FINPILOT_CONNEXION_FENETRE_MINUTES = env_int("FINPILOT_CONNEXION_FENETRE_MINUTES", 15)
+FINPILOT_INSCRIPTIONS_MAX_PAR_IP = env_int("FINPILOT_INSCRIPTIONS_MAX_PAR_IP", 5)
+FINPILOT_INSCRIPTIONS_FENETRE_MINUTES = env_int("FINPILOT_INSCRIPTIONS_FENETRE_MINUTES", 60)
+
+# Content Security Policy (Django 6.1).
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, CSP.NONCE],
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE, "https://fonts.googleapis.com"],
+    "font-src": [CSP.SELF, "https://fonts.gstatic.com"],
+    "img-src": [CSP.SELF, "data:"],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
 
 
 # Email
