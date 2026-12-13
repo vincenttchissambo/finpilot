@@ -5,3 +5,7 @@ __pycache__/
 backups/
 db.sqlite3
 media/
+
+# Secrets et liaison Vercel
+.env.*
+.vercel/
