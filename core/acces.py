@@ -63,18 +63,24 @@ def membre_requis(view_func):
     return wrapper
 
 
-def _organisation_de(user):
-    membership = Membership.objects.select_related("organization").get(user=user)
-    return membership.organization
+def _membership_de(user):
+    return Membership.objects.select_related("organization").get(user=user)
 
 
 def abonnement_requis(view_func):
-    """Applique membre_requis puis vérifie que l'abonnement est actif."""
+    """Applique membre_requis puis vérifie que l'abonnement est actif.
+
+    L'organisation et le membership déjà chargés sont posés sur ``request``
+    pour éviter aux vues de recharger l'organisation après le décorateur.
+    """
 
     @membre_requis
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
-        organisation = _organisation_de(request.user)
+        membership = _membership_de(request.user)
+        organisation = membership.organization
+        request.membership = membership
+        request.organisation = organisation
         statut = organisation.subscription.refresh_status()
         if statut not in (Subscription.Status.TRIAL, Subscription.Status.ACTIVE):
             return redirect("abonnement_expire")
